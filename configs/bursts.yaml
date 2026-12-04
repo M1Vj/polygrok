@@ -1,0 +1,90 @@
+# POLYGROK v1.1 Atomic Resumable Colab Burst Schedule (ALL <= 40 min, Budget <= 246 CU / 330 CU hard cap)
+project: polygrok
+version: "1.1.0"
+input_dim_D: 96            # P0-1 fix: 4,560 regular degree-2 pairs & 1,440 degree-3 triples (K_max >= 3*d_max)
+architecture: TwoBlockResidualMLP  # P0-2 fix: 2-block residual MLP eliminates rank-1 W_out collapse
+eq_window_steps: 10000     # P1-1 fix: converged equilibrium t_eq plateau window (arXiv:2607.06639v1)
+eq_slope_threshold: 1.0e-4
+alg_mem_batch_ratio: 0.5   # P1-2 fix: exact 50/50 batch ratio for TASK-XOR-K + MEM-M crowding
+
+budget:
+  planned_cu: 245.48
+  hard_cap_cu: 330.0
+  kill_gate_cu: 21.60
+  lease_timeout_sec: 2700
+  internal_guard_sec: 2400
+
+bursts:
+  B01_KillGate_TaskXOR_Pilot:
+    gpu: A100
+    planned_cu: 14.40
+    widths: [32, 64, 128]
+    K_grid: [1, 4, 16, 32, 64, 128]
+    seeds: [0, 1, 2]
+    include_no_ln_ablation: true
+    include_mem_m_pilot: true
+  B02_KillGate_Group1L2L_SparseXOR:
+    gpu: A100
+    planned_cu: 7.20
+    group_p: 53
+    sparse_D: 128
+    sparse_s: 4
+  B03_TaskXOR_MainGrid:
+    gpu: A100
+    planned_cu: 18.00
+    widths: [32, 48, 64, 96, 128, 192, 256]
+    seeds: [0, 1, 2, 3, 4]
+    include_degree3_parity: true
+  B04_TaskXOR_ExtendedHorizon_WD_NoLN:
+    gpu: A100
+    planned_cu: 14.40
+    extended_steps: 160000
+    wd_sweep: [0.1, 0.3, 1.0, 3.0]
+    include_shared_basis_control: true
+    include_seed_swap_ssb: true
+    include_no_ln_full: true
+  B05_SparseCircuit_AdlerShavit:
+    gpu: A100
+    planned_cu: 10.80
+    D: 128
+    sparsities: [3, 4, 6]
+    widths: [16, 24, 32, 48, 64, 96]
+  B06_GroupK_1L_vs_2L_Mediation:
+    gpu: H100
+    planned_cu: 36.00
+    p: 53
+    widths: [32, 48, 64, 96, 128, 192]
+    layers: [1, 2]
+    layer1_mediation: true
+  B07_MemM_MatchedCapacity:
+    gpu: L4
+    planned_cu: 4.28
+    widths: [32, 48, 64, 96, 128, 192, 256]
+    unit_definition: "M individual random 1-bit key-value associations"
+  B08_AlgoMem_Crowding_Grid:
+    gpu: H100
+    planned_cu: 36.00
+    widths: [64, 128, 192]
+    alg_mem_batch_ratio: 0.5
+  B09_SLT_LLC_and_DDS_Suite:
+    gpu: A100
+    planned_cu: 14.40
+    sgld_chains: 4
+    sgld_draws: 1000
+    include_norm_matched_and_svd_controls: true
+  B10_LLM_Crowd_Smol_Pythia:
+    gpu: H100
+    planned_cu: 45.00
+    models:
+      - HuggingFaceTB/SmolLM2-135M
+      - EleutherAI/pythia-70m
+      - EleutherAI/pythia-160m
+    lora_ranks: [4, 8, 16, 32, 64]
+    scope_note: "Fixed-r_LoRA crowding frontier K_c(r_LoRA, M) and Delta-W Welch flattening (P_LoRA ~ r_LoRA^1)"
+  B11_LLM_Crowd_Qwen05B_Controls:
+    gpu: H100
+    planned_cu: 45.00
+    models:
+      - Qwen/Qwen2.5-0.5B
+    lora_ranks: [8, 16, 32, 64]
+    probes: ["rajpurkar/squad", "Salesforce/wikitext", "openai/gsm8k"]
