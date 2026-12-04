@@ -1,0 +1,31 @@
+# Python / virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Heavy local checkpoints / caches (manifests & compact summaries are tracked)
+results/checkpoints/*.pt
+results/checkpoints/*.pth
+results/raw_logs/*.log
+.cache/
+*.tmp
+.omc/
+.worktrees/
+.playwright-mcp/
