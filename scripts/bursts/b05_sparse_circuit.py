@@ -6,7 +6,9 @@ from pathlib import Path
 import sys
 import time
 
-sys.path.insert(0, "/content/polygrok/src")
+REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "src"))
 
 import numpy as np
 import torch
@@ -15,7 +17,7 @@ from polygrok.manifest import write_manifest
 from polygrok.metrics import fit_logistic_kc, fit_power_law_bootstrap
 from polygrok.trainers import train_sparse_circuit
 
-OUT_DIR = Path("/content/polygrok/results/manifests")
+OUT_DIR = Path(os.environ.get("POLYGROK_OUT_DIR", str(REPO_ROOT / "results" / "manifests")))
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 T_START = time.monotonic()
 DEADLINE = T_START + 2200.0

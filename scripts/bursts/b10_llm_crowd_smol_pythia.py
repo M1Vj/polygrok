@@ -1,6 +1,6 @@
 """Burst B10: LLM-CROWD LoRA-Bottleneck Crowding on SmolLM2-135M, pythia-70m, and pythia-160m.
 
-Reviewer C P1-2 compliant scope:
+Fixed-r_LoRA linear-parameter scope:
 - Explicitly notes trainable LoRA parameter count P_LoRA scales LINEARLY in r_LoRA (NOT quadratic).
 - Measures fixed-r_LoRA algorithm-memory crowding frontier K_c(r_LoRA, M) using real factual QA pairs
   from rajpurkar/squad co-trained with K compact modular-arithmetic algorithmic tasks.
@@ -16,14 +16,16 @@ import subprocess
 import sys
 import time
 
-sys.path.insert(0, "/content/polygrok/src")
+REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "src"))
 
 # Ensure datasets is installed on Colab runtime
 try:
     import datasets  # noqa: F401
     import transformers  # noqa: F401
 except ImportError:
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "transformers", "datasets", "accelerate"])
+    raise ImportError("Optional LLM dependencies missing; run `pip install -e '.[llm]'`.")
 
 from datasets import load_dataset
 import numpy as np
@@ -39,7 +41,7 @@ from polygrok.llm_crowd import (
 )
 from polygrok.manifest import write_manifest
 
-OUT_DIR = Path("/content/polygrok/results/manifests")
+OUT_DIR = Path(os.environ.get("POLYGROK_OUT_DIR", str(REPO_ROOT / "results" / "manifests")))
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 T_START = time.monotonic()
 DEADLINE = T_START + 2200.0
@@ -118,7 +120,7 @@ def encode_qa_batch(tokenizer, pairs, max_len: int = 72):
 def eval_exact_match(model, tokenizer, pairs, max_eval: int = 128) -> float:
     """Evaluate exact answer token accuracy (greedy teacher-forced next-token match on answer span)."""
     model.eval()
-    sub = pairs[:max_eval]
+    sub = [pairs[int(i)] for i in np.linspace(0, len(pairs) - 1, min(len(pairs), max_eval), dtype=int)] if pairs else []
     inp, attn, lab = encode_qa_batch(tokenizer, [(p, a) for p, a, *_ in sub])
     inp, attn, lab = inp.to(device), attn.to(device), lab.to(device)
     correct, total = 0, 0

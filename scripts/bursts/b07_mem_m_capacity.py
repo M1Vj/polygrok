@@ -1,6 +1,6 @@
 """Burst B07: Matched-Architecture MEM-M Capacity Scaling Law M_c(d) across all 7 widths d in [32..256].
 
-Reviewer C P1-2: M explicitly counts M individual random 1-bit key-value associations
+Exact MEM-M unit definition: M explicitly counts M individual random 1-bit key-value associations
 {(x_m, u_mem), y_m}_{m=1}^M in the exact same TwoBlockResidualMLP (D=96) as TASK-XOR-K.
 Tests both parameter-limit low-WD (lambda=0.01) AND matched-WD (lambda=0.5) memorization capacity.
 """
@@ -11,7 +11,9 @@ from pathlib import Path
 import sys
 import time
 
-sys.path.insert(0, "/content/polygrok/src")
+REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "src"))
 
 import numpy as np
 import torch
@@ -20,7 +22,7 @@ from polygrok.manifest import write_manifest
 from polygrok.metrics import fit_logistic_kc, fit_power_law_bootstrap
 from polygrok.trainers import train_batched_mem_m
 
-OUT_DIR = Path("/content/polygrok/results/manifests")
+OUT_DIR = Path(os.environ.get("POLYGROK_OUT_DIR", str(REPO_ROOT / "results" / "manifests")))
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 T_START = time.monotonic()
 DEADLINE = T_START + 2200.0

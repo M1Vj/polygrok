@@ -41,8 +41,8 @@ def test_welch_etf_and_normalized_saturation():
     assert abs(spec["pr_cap_norm"] - (16.0 / 10.0)) < 1e-4
 
 
-def test_p1_1_equilibrium_tracker_distinguishes_t_grok_and_t_eq():
-    """Verify P1-1 (arXiv:2607.06639v1): tracks transient t_grok AND converged equilibrium t_eq."""
+def test_equilibrium_tracker_distinguishes_t_grok_and_t_eq():
+    """Verify converged equilibrium tracking (arXiv:2607.06639v1): tracks transient t_grok AND t_eq."""
     tracker = EquilibriumTracker(eq_window_steps=10_000, eq_slope_threshold=1e-4)
 
     def _mk_spec(pr_val: float) -> dict:
@@ -141,6 +141,34 @@ def test_ssb_and_statistical_fitters():
     kc_m = 50.0 * np.power(1.0 - np.power(ms / 500.0, 1.0), 1.0)
     cf = fit_crowding_frontier(ms, kc_m, Kc0=50.0, Mc0=500.0)
     assert abs(cf["beta_K"] - 1.0) < 0.1 and abs(cf["beta_M"] - 1.0) < 0.1
+    assert cf["bound_hit_beta_M"] is False
+
+
+def test_statistical_regression_guards():
+    """Verify discrete-tie Hartigan FPR control, right-censored logistic bounds, constant-y R2, and AICc."""
+    # 1. Discrete unimodal Binomial(256, 0.995)/256 must NOT suffer 100% false-positive rate
+    rng = np.random.default_rng(123)
+    false_pos = 0
+    for s in range(20):
+        samp = rng.binomial(256, 0.995, size=16) / 256.0
+        res = hartigan_dip_test(samp, n_boot=200, seed=s)
+        if res["p_value"] < 0.05:
+            false_pos += 1
+    assert false_pos <= 3, f"Excessive discrete-tie FPR: {false_pos}/20"
+
+    # 2. Right-censored all-1.0 logistic grid returns K_max lower bound, never unidentifiable extrapolation
+    rc = fit_logistic_kc([16, 32, 64, 128, 192], [1.0, 1.0, 1.0, 1.0, 1.0])
+    assert rc["censored"] == "right" and rc["K_c"] == 192.0
+
+    # 3. Constant y power-law fit returns NaN R^2 rather than floating-point noise
+    pl_const = fit_power_law_bootstrap([32, 48, 64], [1.5, 1.5, 1.5], n_boot=100, seed=0)
+    assert np.isnan(pl_const["r2"])
+
+    # 4. Critical slowing down exposes finite-sample AICc
+    k_dyn = np.array([1, 4, 8, 12, 16, 20, 22], dtype=float)
+    t_dyn = np.array([2000, 5667, 4333, 6333, 12667, 39000, 58333], dtype=float)
+    csd = fit_critical_slowing_down(k_dyn, t_dyn)
+    assert "delta_aicc_vs_exp" in csd and np.isfinite(csd["delta_aicc_vs_exp"])
 
 
 def test_manifest_sha256_and_privacy_gate(tmp_path: Path):

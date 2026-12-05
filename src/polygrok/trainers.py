@@ -4,7 +4,7 @@ Supports:
 - Batched TASK-XOR-K / TASK-PARITY-K (with/without LayerNorm, post-grok t_eq tracking,
   per-task accuracy histograms for SSB Gini & Hartigan dip, and optional checkpointing).
 - Batched MEM-M exact random key-value memorization capacity sweeps.
-- Joint TASK-XOR-K + MEM-M crowding (explicit 50/50 batch-sampling ratio per P1-2).
+- Joint TASK-XOR-K + MEM-M crowding (explicit 50/50 batch-sampling ratio).
 - SPARSE-CIRCUIT-K simultaneous s-sparse computation-in-superposition.
 - GROUP-K (p=53) 1L vs 2L Transformer with Layer-1 activation-patching mediation.
 """
@@ -143,8 +143,8 @@ def train_batched_xor_k(
 ) -> Tuple[List[Dict[str, Any]], BatchedTwoBlockResidualMLP]:
     """Train a batch of independent TASK-XOR-K models (same D, d, LN, WD; arbitrary K & seeds).
 
-    Continuously tracks spectral rank across t_mem -> t_grok -> t_eq (Reviewer C P1-1),
-    normalizing W_in_1 saturation against min(d, D+K) (Reviewer C P0-2).
+    Continuously tracks spectral rank across t_mem -> t_grok -> t_eq,
+    normalizing W_in_1 saturation against min(d, D+K).
     """
     dev = torch.device(device)
     M = len(configs)
@@ -476,7 +476,7 @@ def train_joint_crowding_batch(
     use_bf16: bool = True,
     deadline_monotonic: Optional[float] = None,
 ) -> List[Dict[str, Any]]:
-    """Burst B08: Joint TASK-XOR-K + MEM-M co-training with explicit 50/50 batch ratio (P1-2)."""
+    """Burst B08: Joint TASK-XOR-K + MEM-M co-training with explicit 50/50 batch ratio."""
     dev = torch.device(device)
     M_models = len(configs)
     seeds = [int(c["seed"]) for c in configs]
@@ -749,11 +749,13 @@ def train_group_k(
             model.eval()
             with torch.no_grad():
                 tr_sub = min(pool, 4096)
-                tr_l = model(flat_a[:tr_sub], flat_b[:tr_sub], flat_u[:tr_sub])
-                tr_acc = float((tr_l.argmax(-1) == flat_y[:tr_sub]).float().mean().item())
+                tr_idx = torch.linspace(0, pool - 1, tr_sub, device=dev).long()
+                tr_l = model(flat_a[tr_idx], flat_b[tr_idx], flat_u[tr_idx])
+                tr_acc = float((tr_l.argmax(-1) == flat_y[tr_idx]).float().mean().item())
                 va_sub = min(va_a.shape[0], 4096)
-                va_l = model(va_a[:va_sub], va_b[:va_sub], va_u[:va_sub])
-                va_acc = float((va_l.argmax(-1) == va_y[:va_sub]).float().mean().item())
+                va_idx = torch.linspace(0, va_a.shape[0] - 1, va_sub, device=dev).long()
+                va_l = model(va_a[va_idx], va_b[va_idx], va_u[va_idx])
+                va_acc = float((va_l.argmax(-1) == va_y[va_idx]).float().mean().item())
             model.train()
             final_tr, final_va = tr_acc, va_acc
             best_val = max(best_val, va_acc)

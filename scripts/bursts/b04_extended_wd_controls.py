@@ -7,7 +7,9 @@ from pathlib import Path
 import sys
 import time
 
-sys.path.insert(0, "/content/polygrok/src")
+REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "src"))
 
 import numpy as np
 import torch
@@ -16,7 +18,7 @@ from polygrok.manifest import write_manifest
 from polygrok.metrics import fit_critical_slowing_down, seed_swap_jaccard
 from polygrok.trainers import train_batched_xor_k
 
-OUT_DIR = Path("/content/polygrok/results/manifests")
+OUT_DIR = Path(os.environ.get("POLYGROK_OUT_DIR", str(REPO_ROOT / "results" / "manifests")))
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 T_START = time.monotonic()
 DEADLINE = T_START + 2200.0
@@ -95,7 +97,7 @@ for wd_val in (0.1, 0.3, 1.0, 3.0):
     wd_runs.extend(res)
     print(f"[B04-WD] wd={wd_val} completed {len(res)} runs", flush=True)
 
-# 3. No-LayerNorm Full Contrast across d in {32, 64, 128} (P0-2 + P1-1 converged t_eq)
+# 3. No-LayerNorm Full Contrast across d in {32, 64, 128} (converged t_eq)
 noln_runs = []
 for d_val, k_list in [(32, [1, 4, 12, 24]), (64, [1, 4, 16, 32, 48]), (128, [1, 4, 24, 64, 96])]:
     if time.monotonic() >= DEADLINE - 300:

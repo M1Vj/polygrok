@@ -1,4 +1,4 @@
-"""Unit tests for POLYGROK v1.1 task substrates (verifying Reviewer C P0-1 and P1-2 fixes)."""
+"""Unit tests for POLYGROK v1.1 task substrates (verifying and fixes)."""
 
 from __future__ import annotations
 
@@ -16,8 +16,8 @@ from polygrok.tasks import (
 )
 
 
-def test_p0_1_regular_pair_graph_d96_and_d128():
-    """Verify P0-1: D=96 (4,560 pairs) and D=128 (8,128 pairs) regular graphs with overlap <= 1."""
+def test_regular_pair_graph_d96_and_d128():
+    """Verify D=96 (4,560 pairs) and D=128 (8,128 pairs) regular graphs with overlap <= 1."""
     for D, max_k in [(96, 4560), (128, 8128)]:
         # Exact r-regularity when K is a multiple of D/2
         K_reg = 4 * D  # 384 or 512, >> d_max=256
@@ -42,8 +42,8 @@ def test_p0_1_regular_pair_graph_d96_and_d128():
         assert full.shape == (max_k, 2)
 
 
-def test_p0_1_degree3_triple_packing_d96():
-    """Verify P0-1 degree-3: K >= 3 * d_max (768) triples on D=96 with pairwise overlap <= 1."""
+def test_degree3_triple_packing_d96():
+    """Verify degree-3: K >= 3 * d_max (768) triples on D=96 with pairwise overlap <= 1."""
     triples = build_regular_triple_packing(D=96, K=768, seed=42)
     assert triples.shape == (768, 3)
     # Check pairwise overlap <= 1 by verifying every unordered pair appears in at most 1 triple
@@ -74,8 +74,8 @@ def test_task_xor_k_orthogonality_and_shared_basis():
     assert np.all(ds_sb.subsets == ds_sb.subsets[0:1])
 
 
-def test_p1_2_mem_m_exact_unit_definition():
-    """Verify P1-2: MEM-M defines exactly M individual random 1-bit key-value associations."""
+def test_mem_m_exact_unit_definition():
+    """Verify MEM-M defines exactly M individual random 1-bit key-value associations."""
     ds = make_mem_m_data(D=96, M=250, d=32, seed=9)
     assert ds.x_mem.shape == (250, 96)
     assert ds.y_mem.shape == (250,)

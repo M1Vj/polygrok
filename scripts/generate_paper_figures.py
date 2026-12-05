@@ -167,7 +167,30 @@ def plot_fig1_scaling_walls(summary_tables: Dict[str, Any], out_path: Path) -> b
     ax = axes[0]
     plotted_a = False
     tx = l1.get("task_xor_k")
-    if tx and tx.get("kc_by_d"):
+    if tx and tx.get("kc_val90_by_d") and tx.get("nu_alg_val90"):
+        ds = sorted(int(k) for k in tx["kc_val90_by_d"])
+        kcs = [tx["kc_val90_by_d"][str(d)]["K_c"] for d in ds]
+        nu = (tx.get("nu_alg_val90") or {}).get("nu")
+        lbl = f"TASK-XOR-K ($\\geq 0.90, \\nu_{{\\mathrm{{alg}}}}={nu:.2f}$)" if nu is not None else "TASK-XOR-K (>=0.90)"
+        _plot_power_law_with_ci(ax, ds, kcs, tx.get("nu_alg_val90") or {}, color=PALETTE["blue"], marker="o", label=lbl)
+        if tx.get("kc_by_d") and tx.get("nu_alg"):
+            ds95 = sorted(int(k) for k in tx["kc_by_d"])
+            kcs95 = [tx["kc_by_d"][str(d)]["K_c"] for d in ds95]
+            nu95 = (tx.get("nu_alg") or {}).get("nu")
+            ax.plot(
+                ds95,
+                kcs95,
+                color=PALETTE["sky"],
+                linestyle="--",
+                marker="o",
+                markersize=3.8,
+                markerfacecolor="white",
+                linewidth=1.3,
+                label=f"TASK-XOR-K (strict $\\geq 0.95, \\nu={nu95:.2f}$)" if nu95 is not None else "TASK-XOR-K (>=0.95)",
+                zorder=3,
+            )
+        plotted_a = True
+    elif tx and tx.get("kc_by_d"):
         ds = sorted(int(k) for k in tx["kc_by_d"])
         kcs = [tx["kc_by_d"][str(d)]["K_c"] for d in ds]
         nu = (tx.get("nu_alg") or {}).get("nu")
@@ -176,23 +199,60 @@ def plot_fig1_scaling_walls(summary_tables: Dict[str, Any], out_path: Path) -> b
         plotted_a = True
 
     d3 = l1.get("task_parity_deg3")
-    if d3 and d3.get("kc_by_d"):
-        ds = sorted(int(k) for k in d3["kc_by_d"])
-        kcs = [d3["kc_by_d"][str(d)]["K_c"] for d in ds]
-        nu = (d3.get("nu_deg3") or {}).get("nu")
-        lbl = f"TASK-PARITY-K deg-3 ($\\nu={nu:.2f}$)" if nu is not None else "TASK-PARITY-K deg-3"
-        _plot_power_law_with_ci(
-            ax, ds, kcs, d3.get("nu_deg3") or {}, color=PALETTE["sky"], marker="s", label=lbl, linestyle="--"
-        )
-        plotted_a = True
+    if d3 and d3.get("kc_by_d") and not d3.get("all_left_censored"):
+        ds = sorted(int(k) for k in d3["kc_by_d"] if d3["kc_by_d"][k].get("censored") is None)
+        if ds:
+            kcs = [d3["kc_by_d"][str(d)]["K_c"] for d in ds]
+            nu = (d3.get("nu_deg3") or {}).get("nu")
+            lbl = f"TASK-PARITY-K deg-3 ($\\nu={nu:.2f}$)" if nu is not None else "TASK-PARITY-K deg-3"
+            _plot_power_law_with_ci(
+                ax, ds, kcs, d3.get("nu_deg3") or {}, color=PALETTE["sky"], marker="s", label=lbl, linestyle="--"
+            )
+            plotted_a = True
 
     sp = l1.get("sparse_circuit_k")
     if sp and sp.get("kc_by_d_strict"):
-        ds = sorted(int(k) for k in sp["kc_by_d_strict"])
-        kcs = [sp["kc_by_d_strict"][str(d)]["K_c"] for d in ds]
-        nu = (sp.get("nu_sim") or {}).get("nu")
-        lbl = f"SPARSE-CIRCUIT-K ($\\nu_{{\\mathrm{{sim}}}}={nu:.2f}$)" if nu is not None else "SPARSE-CIRCUIT-K"
-        _plot_power_law_with_ci(ax, ds, kcs, sp.get("nu_sim") or {}, color=PALETTE["green"], marker="^", label=lbl)
+        kc_sp = sp["kc_by_d_strict"]
+        ds_sp = sorted(int(k) for k in kc_sp)
+        nu_sp_fit = sp.get("nu_sim") or {}
+        if nu_sp_fit.get("nu") is not None and not sp.get("grid_censored"):
+            kcs = [kc_sp[str(d)]["K_c"] for d in ds_sp]
+            nu = nu_sp_fit["nu"]
+            lbl = f"SPARSE-CIRCUIT-K ($\\nu_{{\\mathrm{{sim}}}}={nu:.2f}$)"
+            _plot_power_law_with_ci(ax, ds_sp, kcs, nu_sp_fit, color=PALETTE["green"], marker="^", label=lbl)
+        else:
+            ds_unc = [d for d in ds_sp if kc_sp[str(d)].get("censored") is None]
+            ds_rc = [d for d in ds_sp if kc_sp[str(d)].get("censored") in ("right", "right_nonmonotonic")]
+            if ds_unc:
+                ax.scatter(
+                    ds_unc,
+                    [kc_sp[str(d)]["K_c"] for d in ds_unc],
+                    color=PALETTE["green"],
+                    marker="^",
+                    s=46,
+                    zorder=4,
+                    edgecolors="white",
+                    linewidths=0.5,
+                    label="SPARSE-CIRCUIT-K ($s=4$, uncensored)",
+                )
+            if ds_rc:
+                max_kd = sp.get("max_solved_k_over_d")
+                rc_lbl = (
+                    f"SPARSE-CIRCUIT-K lower bound ($\\geq K_{{\\max}}$, up to {max_kd:.1f}$\\times d$)"
+                    if max_kd is not None
+                    else "SPARSE-CIRCUIT-K lower bound ($\\geq K_{\\max}$)"
+                )
+                ax.scatter(
+                    ds_rc,
+                    [kc_sp[str(d)]["K_c"] for d in ds_rc],
+                    facecolors="white",
+                    edgecolors=PALETTE["green"],
+                    marker="^",
+                    s=54,
+                    linewidths=1.5,
+                    zorder=4,
+                    label=rc_lbl,
+                )
         plotted_a = True
 
     mm = l1.get("mem_m")
@@ -243,23 +303,52 @@ def plot_fig1_scaling_walls(summary_tables: Dict[str, Any], out_path: Path) -> b
     if plotted_a:
         ax.set_xscale("log")
         ax.set_yscale("log")
+        ylo, yhi = ax.get_ylim()
+        # Reserve upper headroom so legend never overlaps MEM-M points
+        ax.set_ylim(max(ylo * 0.7, 5.0), yhi * 18.0)
         ax.set_xlabel("Residual Width $d$")
         ax.set_ylabel("Critical Capacity $K_c(d)$ or $M_c(d)$")
         ax.set_title("(a) Algorithmic vs. Memorization Scaling Walls")
-        ax.legend(loc="upper left", fontsize=7.0)
-        g_box = (mm or {}).get("delta_nu_low_wd_uncensored") or (mm or {}).get("delta_nu_low_wd")
-        if g_box and g_box.get("delta_nu") is not None:
+        ax.legend(loc="upper left", fontsize=6.6, ncol=1, framealpha=0.92)
+        if d3 and d3.get("all_left_censored"):
+            ax.text(
+                0.03,
+                0.04,
+                "Deg-3 parity ($d=32$): 0/18 grokked",
+                transform=ax.transAxes,
+                fontsize=7.0,
+                color=PALETTE["slate"],
+            )
+        # Annotate Regime 1A gap against P(d) and MEM-M
+        nu90 = ((tx or {}).get("nu_alg_val90") or {}).get("nu")
+        nu_mem_u = ((mm or {}).get("nu_mem_low_wd_uncensored") or {}).get("nu")
+        if nu90 is not None and nu_mem_u is not None:
             ax.text(
                 0.97,
                 0.05,
-                f"$\\Delta\\nu = \\nu_{{\\mathrm{{mem}}}} - \\nu_{{\\mathrm{{alg}}}} = {g_box['delta_nu']:+.2f}$\n"
-                f"95% CI [{g_box['ci_low']:.2f}, {g_box['ci_high']:.2f}]",
+                f"Regime 1A: $\\hat{{\\nu}}_{{\\mathrm{{alg}}}} = {nu90:.2f}$\n"
+                f"$\\Delta\\nu$ vs. MEM-M ($d\\leq 96$): ${nu_mem_u - nu90:+.2f}$\n"
+                f"vs. $P(d)\\propto d^{{1.92}}$: ${1.922 - nu90:+.2f}$",
                 transform=ax.transAxes,
                 ha="right",
                 va="bottom",
-                fontsize=7.8,
-                bbox={"boxstyle": "round,pad=0.35", "facecolor": "#FFF8F0", "edgecolor": PALETTE["orange"], "alpha": 0.92},
+                fontsize=7.2,
+                bbox={"boxstyle": "round,pad=0.32", "facecolor": "#FFF8F0", "edgecolor": PALETTE["orange"], "alpha": 0.92},
             )
+        else:
+            g_box = (mm or {}).get("delta_nu_low_wd_uncensored") or (mm or {}).get("delta_nu_low_wd")
+            if g_box and g_box.get("delta_nu") is not None:
+                ax.text(
+                    0.97,
+                    0.05,
+                    f"$\\Delta\\nu = \\nu_{{\\mathrm{{mem}}}} - \\nu_{{\\mathrm{{alg}}}} = {g_box['delta_nu']:+.2f}$\n"
+                    f"95% CI [{g_box['ci_low']:.2f}, {g_box['ci_high']:.2f}]",
+                    transform=ax.transAxes,
+                    ha="right",
+                    va="bottom",
+                    fontsize=7.6,
+                    bbox={"boxstyle": "round,pad=0.35", "facecolor": "#FFF8F0", "edgecolor": PALETTE["orange"], "alpha": 0.92},
+                )
     else:
         _draw_missing_panel(ax, "(a) Algorithmic vs. Memorization Walls", "Awaiting B03a/B03b/B05/B07")
 
@@ -267,9 +356,9 @@ def plot_fig1_scaling_walls(summary_tables: Dict[str, Any], out_path: Path) -> b
     ax_b = axes[1]
     gk = l1.get("group_k")
     if gk and (gk.get("kc_by_d_1L") or gk.get("kc_by_d_2L")):
-        for key_l, fit_k, col, mk, lbl_base in (
-            ("kc_by_d_1L", "nu_1L", PALETTE["slate"], "o", "GROUP-K 1-Layer"),
-            ("kc_by_d_2L", "nu_2L", PALETTE["purple"], "s", "GROUP-K 2-Layer"),
+        for key_l, fit_k, col, mk, lbl_base, x_shift in (
+            ("kc_by_d_1L", "nu_1L", PALETTE["slate"], "o", "GROUP-K 1-Layer", 0.98),
+            ("kc_by_d_2L", "nu_2L", PALETTE["purple"], "s", "GROUP-K 2-Layer", 1.02),
         ):
             kc_map = gk.get(key_l) or {}
             if kc_map:
@@ -278,13 +367,13 @@ def plot_fig1_scaling_walls(summary_tables: Dict[str, Any], out_path: Path) -> b
                 f = gk.get(fit_k) or {}
                 nu = f.get("nu")
                 lbl = f"{lbl_base} ($\\nu={nu:.2f}$)" if nu is not None else lbl_base
-                _plot_power_law_with_ci(ax_b, ds, kcs, f, color=col, marker=mk, label=lbl)
+                _plot_power_law_with_ci(ax_b, [d * x_shift for d in ds], kcs, f, color=col, marker=mk, label=lbl)
         ax_b.set_xscale("log")
         ax_b.set_yscale("log")
         ax_b.set_xlabel("Model Width $d$")
         ax_b.set_ylabel("GROUP-K Wall $K_c(d)$")
-        ax_b.set_title("(b) Causal Depth Factorization (1L vs. 2L)")
-        ax_b.legend(loc="upper left")
+        ax_b.set_title("(b) Depth Factorization Falsified (1L vs. 2L)")
+        ax_b.legend(loc="upper left", fontsize=7.6)
         dgap = gk.get("delta_nu_depth")
         if dgap and dgap.get("delta_nu") is not None:
             ax_b.text(
@@ -295,15 +384,17 @@ def plot_fig1_scaling_walls(summary_tables: Dict[str, Any], out_path: Path) -> b
                 transform=ax_b.transAxes,
                 ha="right",
                 va="bottom",
-                fontsize=8.0,
+                fontsize=7.8,
                 bbox={"boxstyle": "round,pad=0.35", "facecolor": "#FAF5FA", "edgecolor": PALETTE["purple"], "alpha": 0.92},
             )
     else:
         _draw_missing_panel(ax_b, "(b) GROUP-K 1L vs. 2L", "Awaiting B06 / B02")
 
-    # Panel C: Layer-1 Activation-Patching Mediation
+    # Panel C: Layer-1 Activation-Patching Mediation (strictly distinguish grokked vs 0/16 chance runs)
     ax_c = axes[2]
-    med = (gk.get("layer1_mediation_grokked") or gk.get("layer1_mediation_all")) if gk else None
+    med_g = gk.get("layer1_mediation_grokked") if gk else None
+    med_a = gk.get("layer1_mediation_all") if gk else None
+    med = med_g or med_a
     if med:
         labels = ["Task-0\nTarget", "Task-1\nTarget", "Shared-Adder\nConjugate"]
         vals = [
@@ -319,13 +410,31 @@ def plot_fig1_scaling_walls(summary_tables: Dict[str, Any], out_path: Path) -> b
         colors = [PALETTE["gray"], PALETTE["sky"], PALETTE["purple"]]
         x_pos = np.arange(len(labels))
         bars = ax_c.bar(x_pos, vals, yerr=errs, capsize=4, color=colors, width=0.58, edgecolor="white")
+        ax_c.axhline(1.0 / 53.0, color=PALETTE["orange"], linestyle=":", linewidth=1.2, label="Chance ($1/53=0.019$)")
         for b, v in zip(bars, vals):
-            ax_c.text(b.get_x() + b.get_width() / 2.0, min(v + 0.05, 1.06), f"{v:.2f}", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+            ax_c.text(b.get_x() + b.get_width() / 2.0, min(v + 0.05, 1.06), f"{v:.3f}", ha="center", va="bottom", fontsize=8.0, fontweight="bold")
         ax_c.set_xticks(x_pos)
-        ax_c.set_xticklabels(labels, fontsize=8.5)
+        ax_c.set_xticklabels(labels, fontsize=8.3)
         ax_c.set_ylim(0.0, 1.15)
         ax_c.set_ylabel("Patched Output Match Acc.")
-        ax_c.set_title("(c) 2L Layer-1 Patch Mediation")
+        ax_c.legend(loc="upper right", fontsize=7.2)
+        if med_g is not None:
+            ax_c.set_title("(c) 2L Layer-1 Patch Mediation")
+        else:
+            ax_c.set_title("(c) 2L Patching (0/16 Grokked: N/A)")
+            ax_c.text(
+                0.5,
+                0.56,
+                f"0/{med['n_runs']} 2L $K\\geq 2$ runs grokked\n"
+                "(unpatched val = 0.01–0.03 $\\approx$ chance)\n"
+                "Converged-circuit mediation N/A",
+                transform=ax_c.transAxes,
+                ha="center",
+                va="center",
+                fontsize=7.6,
+                color=PALETTE["slate"],
+                bbox={"boxstyle": "round,pad=0.4", "facecolor": "#FFF8F0", "edgecolor": PALETTE["orange"], "alpha": 0.92},
+            )
     else:
         _draw_missing_panel(ax_c, "(c) 2L Layer-1 Patch Mediation", "Awaiting B06 / B02")
 
@@ -353,26 +462,45 @@ def plot_fig2_critical_slowing_down(summary_tables: Dict[str, Any], out_path: Pa
         pts = [p for p in entry.get("series", []) if p.get("t_grok_mean") is not None]
         if not pts:
             continue
-        ks = np.array([p["K"] for p in pts], dtype=float)
-        ts = np.array([p["t_grok_mean"] for p in pts], dtype=float)
-        t_err = np.array([p.get("t_grok_std") or 0.0 for p in pts], dtype=float)
+        maj_pts = [p for p in pts if (p.get("n_grokked", 0) >= 2 or p.get("n_total", 1) == 1)]
+        min_pts = [p for p in pts if p not in maj_pts]
+        ks = np.array([p["K"] for p in (maj_pts or pts)], dtype=float)
+        ts = np.array([p["t_grok_mean"] for p in (maj_pts or pts)], dtype=float)
+        t_err = np.array([p.get("t_grok_std") or 0.0 for p in (maj_pts or pts)], dtype=float)
         fit = entry.get("fit") or {}
         gamma = fit.get("gamma")
         kc_dyn = fit.get("K_c_dyn")
         t0 = fit.get("t0")
         daic = fit.get("delta_aic_vs_exp")
+        daicc = fit.get("delta_aicc_vs_exp")
 
-        lbl = f"$d={d_str}$ ($\\gamma={gamma:.2f}$, $\\Delta\\mathrm{{AIC}}={daic:+.1f}$)" if (gamma is not None and daic is not None) else f"$d={d_str}$"
+        lbl = (
+            f"$d={d_str}$ power law ($\\gamma={gamma:.2f}$, $\\Delta\\mathrm{{AIC}}={daic:+.1f}$, $\\Delta\\mathrm{{AIC}}_c={daicc:+.1f}$)"
+            if (gamma is not None and daic is not None and daicc is not None)
+            else (f"$d={d_str}$ ($\\gamma={gamma:.2f}$)" if gamma is not None else f"$d={d_str}$")
+        )
         ax_a.errorbar(ks, ts, yerr=t_err, fmt="o", color=col, markersize=5.5, capsize=3, zorder=4)
+        if min_pts:
+            ax_a.scatter(
+                [p["K"] for p in min_pts],
+                [p["t_grok_mean"] for p in min_pts],
+                facecolors="white",
+                edgecolors=col,
+                marker="o",
+                s=46,
+                linewidths=1.5,
+                zorder=5,
+                label="Partial-grok point (1/3 seeds, sensitivity only)",
+            )
 
         if t0 is not None and kc_dyn is not None and gamma is not None and kc_dyn > ks.max():
-            k_line = np.linspace(float(ks.min()), min(float(kc_dyn) * 0.96, float(ks.max()) * 1.08), 150)
+            k_line = np.linspace(float(ks.min()), min(float(kc_dyn) * 0.95, float(max(p["K"] for p in pts)) * 1.06), 150)
             t_pl = t0 * np.power(np.clip(1.0 - k_line / kc_dyn, 1e-4, 1.0), -gamma)
             ax_a.plot(k_line, t_pl, color=col, linewidth=2.0, label=lbl, zorder=3)
             # Exponential reference
             b_exp, a_exp = np.polyfit(ks, np.log(ts), 1)
-            ax_a.plot(k_line, np.exp(a_exp + b_exp * k_line), color=col, linestyle="--", linewidth=1.1, alpha=0.55)
-            ax_a.axvline(kc_dyn, color=col, linestyle=":", linewidth=1.2, alpha=0.7)
+            ax_a.plot(k_line, np.exp(a_exp + b_exp * k_line), color=col, linestyle="--", linewidth=1.2, alpha=0.65, label="Exponential baseline" if idx == 0 else None)
+            ax_a.axvline(kc_dyn, color=col, linestyle=":", linewidth=1.3, alpha=0.75, label=f"Dynamical asymptote $K_{{c,\\mathrm{{dyn}}}}={kc_dyn:.1f}$" if idx == 0 else None)
         else:
             ax_a.plot(ks, ts, color=col, linewidth=1.8, label=lbl)
 
@@ -382,29 +510,31 @@ def plot_fig2_critical_slowing_down(summary_tables: Dict[str, Any], out_path: Pa
             labels_pts.append((d_str, entry.get("rel_diff_kc_dyn_vs_logistic")))
 
     ax_a.set_yscale("log")
+    ylo_a, yhi_a = ax_a.get_ylim()
+    ax_a.set_ylim(ylo_a * 0.7, yhi_a * 3.5)
     ax_a.set_xlabel("Number of Concurrent Tasks $K$")
     ax_a.set_ylabel("Grokking Time $t_{\\mathrm{grok}}(K, d)$ [steps]")
     ax_a.set_title("(a) Critical Slowing Down: Power-Law vs. Exponential")
-    ax_a.legend(loc="upper left", fontsize=8.0)
+    ax_a.legend(loc="upper left", fontsize=7.2)
 
     # Panel B: Logistic K_c vs Dynamical K_c_dyn parity
     if kc_log_pts:
-        lo = min(min(kc_log_pts), min(kc_dyn_pts)) * 0.75
-        hi = max(max(kc_log_pts), max(kc_dyn_pts)) * 1.20
+        lo = min(min(kc_log_pts), min(kc_dyn_pts)) * 0.72
+        hi = max(max(kc_log_pts), max(kc_dyn_pts)) * 1.25
         grid = np.linspace(lo, hi, 100)
         ax_b.plot(grid, grid, color=PALETTE["slate"], linestyle="--", linewidth=1.4, label="$K_{c,\\mathrm{dyn}} = K_c$")
-        ax_b.fill_between(grid, grid * 0.90, grid * 1.10, color=PALETTE["gray"], alpha=0.15, label="$\\pm 10\\%$ band")
+        ax_b.fill_between(grid, grid * 0.85, grid * 1.15, color=PALETTE["gray"], alpha=0.16, label="$\\pm 15\\%$ pre-registered bar")
         for i, (xl, yd, (d_str, rd)) in enumerate(zip(kc_log_pts, kc_dyn_pts, labels_pts)):
             col = width_colors[i % len(width_colors)]
-            ax_b.scatter([xl], [yd], color=col, s=68, zorder=5, edgecolors="white", linewidths=0.8)
+            ax_b.scatter([xl], [yd], color=col, s=72, zorder=5, edgecolors="white", linewidths=0.8)
             pct = f" ({rd * 100:.1f}%)" if rd is not None else ""
-            ax_b.annotate(f"$d={d_str}${pct}", (xl, yd), textcoords="offset points", xytext=(7, -4), fontsize=8.5, color=col, fontweight="bold")
+            ax_b.annotate(f"$d={d_str}${pct}", (xl, yd), textcoords="offset points", xytext=(-44, 12), fontsize=8.4, color=col, fontweight="bold")
         ax_b.set_xlim(lo, hi)
         ax_b.set_ylim(lo, hi)
-        ax_b.set_xlabel("Logistic Phase Wall $K_c(d)$")
+        ax_b.set_xlabel("Same-Horizon Logistic Wall $K_c(d)$")
         ax_b.set_ylabel("Dynamical Asymptote $K_{c,\\mathrm{dyn}}(d)$")
         ax_b.set_title("(b) Dynamical vs. Static Wall Agreement")
-        ax_b.legend(loc="upper left")
+        ax_b.legend(loc="upper left", fontsize=7.8)
     else:
         _draw_missing_panel(ax_b, "(b) Dynamical vs. Static Wall Agreement", "Insufficient CSD fits")
 
@@ -457,42 +587,58 @@ def plot_fig3_welch_inversion(summary_tables: Dict[str, Any], out_path: Path) ->
         if xs_g.size:
             ax_a.plot(xs_g, ys_g, color=PALETTE["sky"], linestyle="--", marker="x", linewidth=1.5, markersize=5.0, label="W_in_1 LN (transient $t_{\\mathrm{grok}}$)")
 
+    slt = l3.get("slt_dds_act")
+    noln_by_pi: Dict[float, List[float]] = {}
     if spec_noln and spec_noln.get("rows"):
-        xs_nl, ys_nl = _binned_curve(spec_noln["rows"], "W_in_1", "delta_pr_eq_mean", norm_by_d=True)
-        if xs_nl.size:
-            ax_a.plot(
-                xs_nl,
-                ys_nl,
-                color=PALETTE["purple"],
-                linestyle=":",
-                marker="D",
-                markerfacecolor="white",
-                linewidth=2.0,
-                markersize=5.5,
-                label="W_in_1 No-LN ($t_{\\mathrm{eq}}$)",
-            )
-            plotted_a = True
+        for r in spec_noln["rows"]:
+            val = r.get("matrices", {}).get("W_in_1", {}).get("delta_pr_eq_mean")
+            if val is not None:
+                key = round(round(float(r["pi_congestion"]) * 8.0) / 8.0, 3)
+                noln_by_pi.setdefault(key, []).append(float(val) / float(max(int(r.get("d", 1)), 1)))
+    # Supplement No-LN curve with cleanly grokked B09 No-LN points (reaches Pi = 0.50)
+    if slt and slt.get("records"):
+        for r in slt["records"]:
+            if (not r.get("use_layernorm", True)) and r.get("grokked_clean", r.get("grokked", True)):
+                dv = (r.get("delta_pr_eq") or {}).get("W_in_1")
+                if dv is not None:
+                    key = round(round(float(r["pi_congestion"]) * 8.0) / 8.0, 3)
+                    noln_by_pi.setdefault(key, []).append(float(dv) / float(max(int(r.get("d", 1)), 1)))
+    if noln_by_pi:
+        xs_nl = np.array(sorted(noln_by_pi.keys()), dtype=float)
+        ys_nl = np.array([float(np.mean(noln_by_pi[x])) for x in xs_nl], dtype=float)
+        ax_a.plot(
+            xs_nl,
+            ys_nl,
+            color=PALETTE["purple"],
+            linestyle=":",
+            marker="D",
+            markerfacecolor="white",
+            linewidth=2.0,
+            markersize=5.5,
+            label="W_in_1 No-LN ($t_{\\mathrm{eq}}$, incl. B09)",
+        )
+        plotted_a = True
 
     if plotted_a:
         ax_a.axhline(0.0, color=PALETTE["slate"], linewidth=1.2, linestyle="-")
         ylo, yhi = ax_a.get_ylim()
         ax_a.axhspan(min(ylo, -0.05), 0.0, color=PALETTE["sky"], alpha=0.06)
-        ax_a.axhspan(0.0, max(yhi, 0.10), color=PALETTE["orange"], alpha=0.06)
+        ax_a.axhspan(0.0, max(yhi, 0.12), color=PALETTE["orange"], alpha=0.06)
         ax_a.set_xlabel("Congestion Ratio $\\Pi = K r_0 / d$")
         ax_a.set_ylabel("Normalized Spectral Shift $\\Delta\\mathrm{PR}(t) / d$")
-        ax_a.set_title("(a) Width-Normalized Spectral Trajectory Across Matrices & Norms")
-        ax_a.legend(loc="lower right", fontsize=7.6)
+        ax_a.set_title("(a) Spectral Retention vs. Congestion $\\Pi$ (LN & No-LN)")
+        ax_a.legend(loc="lower right", fontsize=7.4)
     else:
         _draw_missing_panel(ax_a, "(a) Welch-Frame Spectral Trajectory", "Awaiting B03a/B04/B01")
 
-    # Panel B: Simultaneous Rank-Complexity Decoupling (% change from t_mem -> t_eq)
-    slt = l3.get("slt_dds_act")
+    # Panel B: Rank Retention vs. Complexity Shift on Cleanly Grokked B09 Probes (% change t_mem -> t_eq)
     if slt and slt.get("records"):
-        recs = slt["records"]
+        recs_all = slt["records"]
+        recs = [r for r in recs_all if r.get("grokked_clean", r.get("grokked", True))] or recs_all
         groups = [
             ("Sub-Superpos.\n(LN, $\\Pi \\leq 0.25$)", [r for r in recs if r.get("use_layernorm", True) and r["pi_congestion"] <= 0.25]),
             ("Superposition\n(LN, $\\Pi \\geq 0.50$)", [r for r in recs if r.get("use_layernorm", True) and r["pi_congestion"] >= 0.50]),
-            ("Superposition\n(No-LN, $\\Pi \\geq 0.50$)", [r for r in recs if (not r.get("use_layernorm", True)) and r["pi_congestion"] >= 0.50]),
+            ("No-LayerNorm\n(Grokked, All $K$)", [r for r in recs if not r.get("use_layernorm", True)]),
         ]
         groups = [(lbl, g) for lbl, g in groups if g]
 
@@ -503,7 +649,7 @@ def plot_fig3_welch_inversion(summary_tables: Dict[str, Any], out_path: Path) ->
                 bv = base_fn(it)
                 if dv is not None and bv is not None and abs(float(bv)) > 1e-9:
                     vals.append(100.0 * float(dv) / abs(float(bv)))
-            return float(np.mean(vals)) if vals else 0.0
+            return float(np.median(vals)) if vals else 0.0
 
         metrics_spec = [
             ("$\\Delta\\mathrm{PR}_{\\mathrm{eq}}/\\mathrm{PR}_{\\mathrm{mem}}$", PALETTE["orange"], lambda r: r["delta_pr_eq"].get("W_in_1"), lambda r: r.get("pr_mem_win1") or max(r["d"] * 0.78, 1.0)),
@@ -514,17 +660,22 @@ def plot_fig3_welch_inversion(summary_tables: Dict[str, Any], out_path: Path) ->
 
         x = np.arange(len(groups))
         w = 0.19
+        all_ys: List[float] = []
         for i, (mlbl, col, dfn, bfn) in enumerate(metrics_spec):
             ys = [_pct_change(g, dfn, bfn) for _, g in groups]
+            all_ys.extend(ys)
             offset = (i - 1.5) * w
             ax_b.bar(x + offset, ys, width=w, color=col, label=mlbl, edgecolor="white")
 
         ax_b.axhline(0.0, color=PALETTE["slate"], linewidth=1.1)
+        ymax = max(max(all_ys, default=20.0), 20.0)
+        ymin = min(min(all_ys, default=-100.0), -105.0)
+        ax_b.set_ylim(ymin * 1.12, ymax * 1.48)
         ax_b.set_xticks(x)
-        ax_b.set_xticklabels([lbl for lbl, _ in groups], fontsize=8.3)
-        ax_b.set_ylabel("Relative Shift $t_{\\mathrm{mem}} \\to t_{\\mathrm{eq}}$ [%]")
-        ax_b.set_title("(b) Simultaneous Complexity Drop Under Rank Rise")
-        ax_b.legend(loc="upper left", fontsize=7.5, ncol=2)
+        ax_b.set_xticklabels([lbl for lbl, _ in groups], fontsize=8.1)
+        ax_b.set_ylabel("Median Relative Shift $t_{\\mathrm{mem}} \\to t_{\\mathrm{eq}}$ [%]")
+        ax_b.set_title("(b) Rank Retention vs. Complexity Shift (Grokked B09)")
+        ax_b.legend(loc="upper right", fontsize=7.2, ncol=2)
     else:
         _draw_missing_panel(ax_b, "(b) SGLD-LLC, DDS & Activation Rank", "Awaiting B09 / B02")
 
@@ -552,24 +703,30 @@ def plot_fig4_ssb_and_controls(summary_tables: Dict[str, Any], out_path: Path) -
     rep = (ssb or {}).get("representative_bimodal")
     if rep and rep.get("per_task_val_accs"):
         accs = np.asarray(rep["per_task_val_accs"], dtype=float)
-        ax_a.hist(accs, bins=np.linspace(0.4, 1.02, 16), color=PALETTE["blue"], alpha=0.82, edgecolor="white")
+        counts, _, _ = ax_a.hist(accs, bins=np.linspace(0.4, 1.02, 16), color=PALETTE["blue"], alpha=0.82, edgecolor="white")
         ax_a.axvline(0.5, color=PALETTE["gray"], linestyle=":", linewidth=1.2, label="Chance (0.50)")
         ax_a.axvline(0.95, color=PALETTE["green"], linestyle="--", linewidth=1.2, label="Grok threshold (0.95)")
+        ax_a.set_ylim(0, max(float(counts.max()), 1.0) * 1.28)
         ax_a.set_xlabel("Per-Task Validation Accuracy")
         ax_a.set_ylabel("Task Count")
-        ax_a.set_title(f"(a) Bimodal SSB ($d={rep['d']}, K={rep['K']}$)")
-        ax_a.legend(loc="upper center", fontsize=7.5)
+        src_note = f", {rep['source']}" if rep.get("source") else ""
+        ax_a.set_title(f"(a) Bimodal SSB ($d={rep['d']}, K={rep['K']}${src_note})")
+        ax_a.legend(loc="upper center", fontsize=7.2, framealpha=0.92)
         dip_p = rep.get("hartigan_p")
         g_val = rep.get("gini")
         p_txt = f"{dip_p:.4f}" if dip_p is not None else "—"
         g_txt = f"{g_val:.3f}" if g_val is not None else "—"
+        w_txt = f"\nW/M/L = {rep['winners']}/{rep['intermediate']}/{rep['losers']}" if rep.get("winners") is not None else ""
+        n_txt = f"\n$n = {len(accs)}/{rep['K']}$ tasks"
         ax_a.text(
-            0.04,
-            0.84,
-            f"$G_{{\\mathrm{{SSB}}}} = {g_txt}$\nHartigan $p = {p_txt}$",
+            0.52,
+            0.62,
+            f"$G_{{\\mathrm{{SSB}}}} = {g_txt}$\nHartigan $p = {p_txt}${w_txt}{n_txt}",
             transform=ax_a.transAxes,
-            fontsize=8.2,
-            bbox={"boxstyle": "round,pad=0.35", "facecolor": "#F0F7FF", "edgecolor": PALETTE["blue"]},
+            ha="center",
+            va="center",
+            fontsize=7.6,
+            bbox={"boxstyle": "round,pad=0.35", "facecolor": "#F0F7FF", "edgecolor": PALETTE["blue"], "alpha": 0.94},
         )
     else:
         _draw_missing_panel(ax_a, "(a) Bimodal SSB Distribution", "Awaiting B03a/B04")
@@ -598,7 +755,7 @@ def plot_fig4_ssb_and_controls(summary_tables: Dict[str, Any], out_path: Path) -
         r_keys = [k for k in ("sub_critical", "critical_band", "overloaded") if regimes.get(k)]
         r_lbls = {
             "sub_critical": "Sub-Critical\n($K < 0.7 K_c$)",
-            "critical_band": "Critical Band\n($0.7\\text{--}1.5 K_c$)",
+            "critical_band": "Critical Band\n(0.7\u20131.5 $K_c$)",
             "overloaded": "Overloaded\n($K > 1.5 K_c$)",
         }
         g_means = [float(regimes[k].get("gini_mean") or 0.0) for k in r_keys]
@@ -694,7 +851,7 @@ def plot_fig5_coupled_crowding(summary_tables: Dict[str, Any], out_path: Path) -
     ax_a.set_xticks(np.arange(len(k_grid)))
     ax_a.set_xticklabels([str(k) for k in k_grid], fontsize=8.0)
     ax_a.set_yticks(np.arange(len(m_grid)))
-    ax_a.set_yticklabels([f"{m // 1000}k" if m >= 1000 else str(m) for m in m_grid], fontsize=8.0)
+    ax_a.set_yticklabels([f"{round(m / 1000)}k" if m >= 1000 else str(m) for m in m_grid], fontsize=8.0)
     ax_a.set_xlabel("Algorithmic Tasks $K$ (TASK-XOR-K)")
     ax_a.set_ylabel("Memorized Random KV Pairs $M$ (MEM-M)")
     ax_a.set_title(f"(a) Coupled $(K, M)$ Phase Diagram ($d={rep_w}$)")
@@ -736,8 +893,7 @@ def plot_fig5_coupled_crowding(summary_tables: Dict[str, Any], out_path: Path) -
         if u_pts:
             all_u.extend(u_pts)
             all_y.extend(y_pts)
-            bk, bm = cl.get("beta_K"), cl.get("beta_M")
-            lbl = f"$d={d_str}$ ($\\beta_K={bk:.2f}, \\beta_M={bm:.2f}$)" if (bk and bm) else f"$d={d_str}$"
+            lbl = f"$d={d_str}$ empirical $K_c(M)/K_{{c,0}}$"
             ax_b.plot(
                 u_pts,
                 y_pts,
@@ -750,12 +906,14 @@ def plot_fig5_coupled_crowding(summary_tables: Dict[str, Any], out_path: Path) -
             )
 
     # Pooled sub-threshold frontier curve (M <= M_c)
-    u_line = np.linspace(0.0, 0.995, 200)
+    u_line = np.linspace(0.0, 1.0, 250)
     summ = cc.get("summary") or {}
     bk_mean = summ.get("mean_beta_K") or 1.0
     bm_mean = summ.get("mean_beta_M") or 1.0
+    any_bound_m = any((by_w[d_s].get("sub_threshold_crowding_law") or {}).get("bound_hit_beta_M") for d_s in widths_sorted)
+    b_note = " [bound]" if any_bound_m else ""
     y_univ = np.power(np.clip(1.0 - np.power(u_line, bm_mean), 0.0, 1.0), 1.0 / max(bk_mean, 0.1))
-    ax_b.plot(u_line, y_univ, color=PALETTE["navy"], linewidth=2.2, label=f"Sub-threshold fit ($\\bar{{\\beta}}_K={bk_mean:.2f}, \\bar{{\\beta}}_M={bm_mean:.2f}$)")
+    ax_b.plot(u_line, y_univ, color=PALETTE["navy"], linewidth=2.2, label=f"Sub-threshold fit ($\\beta_K={bk_mean:.2f}, \\beta_M={bm_mean:.2f}${b_note})")
     ax_b.plot(u_line, 1.0 - u_line, color=PALETTE["gray"], linestyle="--", linewidth=1.2, label="Linear budget ($\\beta_K=\\beta_M=1$)")
     u_max = max(max(all_u, default=1.0), 1.0)
     if u_max > 1.15:
@@ -797,39 +955,36 @@ def plot_fig6_llm_crowd_lora(summary_tables: Dict[str, Any], out_path: Path) -> 
     m_colors = [PALETTE["blue"], PALETTE["orange"], PALETTE["green"], PALETTE["purple"]]
     m_markers = ["o", "s", "^", "D"]
 
-    # Panel A: Fixed-r_LoRA crowding curves (alg_val_acc vs M_squad at matched highest common K)
+    # Panel A: Fixed-r_LoRA crowding curves (select headline tight-bottleneck rank per model)
+    preferred_panel_a = {
+        "EleutherAI/pythia-70m": (4, 1),
+        "HuggingFaceTB/SmolLM2-135M": (4, 2),
+        "Qwen/Qwen2.5-0.5B": (8, 8),
+    }
     for idx, mid in enumerate(llm["models_present"]):
         md = models_map[mid]
         ranks = md.get("ranks") or []
         if not ranks:
             continue
-        r_pick = 16 if 16 in ranks else ranks[len(ranks) // 2]
+        pref = preferred_panel_a.get(mid)
+        r_pick = pref[0] if (pref and pref[0] in ranks) else (ranks[0] if ranks else 8)
         c_by_m = md.get("crowding_by_r", {}).get(str(r_pick), {})
         ms = sorted(int(m) for m in c_by_m)
-        # Pick highest K present in >=2 M values where M=0 accuracy >= 0.70 (solvable at M=0, avoids chance floor)
-        m0_str = str(ms[0]) if ms else "0"
-        m0_map = dict(zip(c_by_m.get(m0_str, {}).get("K_grid") or [], c_by_m.get(m0_str, {}).get("alg_val_acc") or []))
-        k_counts: Dict[int, int] = {}
-        for m in ms:
-            for kv in c_by_m[str(m)].get("K_grid") or []:
-                k_counts[int(kv)] = k_counts.get(int(kv), 0) + 1
-        shared_ks = sorted(k for k, cnt in k_counts.items() if cnt >= 2)
-        solvable_ks = [k for k in shared_ks if float(m0_map.get(k, 0.0)) >= 0.70]
-        k_pick = solvable_ks[-1] if solvable_ks else (shared_ks[-1] if shared_ks else (max(k_counts) if k_counts else None))
-        # If r_pick had no solvable K at M=0, try smallest r that has a solvable K (e.g. pythia-70m r=4 K=1)
-        if not solvable_ks and len(ranks) > 1:
-            for rv_alt in ranks:
-                c_alt = md.get("crowding_by_r", {}).get(str(rv_alt), {})
-                m0_alt = dict(zip(c_alt.get(m0_str, {}).get("K_grid") or [], c_alt.get(m0_str, {}).get("alg_val_acc") or []))
-                alt_shared = sorted(
-                    k for k in m0_alt if sum(1 for m in c_alt if k in (c_alt[m].get("K_grid") or [])) >= 2 and float(m0_alt[k]) >= 0.70
-                )
-                if alt_shared:
-                    r_pick = rv_alt
-                    c_by_m = c_alt
-                    ms = sorted(int(m) for m in c_by_m)
-                    k_pick = alt_shared[-1]
-                    break
+        k_pick: Optional[int] = None
+        if pref and pref[0] == r_pick:
+            cand_k = pref[1]
+            if sum(1 for m in ms if cand_k in (c_by_m[str(m)].get("K_grid") or [])) >= 2:
+                k_pick = cand_k
+        if k_pick is None:
+            m0_str = str(ms[0]) if ms else "0"
+            m0_map = dict(zip(c_by_m.get(m0_str, {}).get("K_grid") or [], c_by_m.get(m0_str, {}).get("alg_val_acc") or []))
+            k_counts: Dict[int, int] = {}
+            for m in ms:
+                for kv in c_by_m[str(m)].get("K_grid") or []:
+                    k_counts[int(kv)] = k_counts.get(int(kv), 0) + 1
+            shared_ks = sorted(k for k, cnt in k_counts.items() if cnt >= 2)
+            solvable_ks = [k for k in shared_ks if float(m0_map.get(k, 0.0)) >= 0.70]
+            k_pick = solvable_ks[-1] if solvable_ks else (shared_ks[-1] if shared_ks else (max(k_counts) if k_counts else None))
         ms_ok, accs = [], []
         if k_pick is not None:
             for m in ms:
@@ -850,18 +1005,24 @@ def plot_fig6_llm_crowd_lora(summary_tables: Dict[str, Any], out_path: Path) -> 
                 label=f"{short_name} ($r={r_pick}, K={k_pick}$)",
             )
     ax_a.set_xlabel("Co-Trained SQuAD QA Pairs $M_{\\mathrm{SQuAD}}$")
-    ax_a.set_ylabel("Algorithmic Val Accuracy (matched $K$)")
-    ax_a.set_ylim(-0.02, 1.08)
+    ax_a.set_ylabel("Algorithmic Val Accuracy (3-task probe)")
+    ax_a.set_ylim(0.45, 1.06)
     ax_a.set_title("(a) Fixed-$r_{\\mathrm{LoRA}}$ Crowding Curves")
-    ax_a.legend(loc="lower left", fontsize=7.6)
+    ax_a.legend(loc="lower left", fontsize=7.4)
 
-    # Panel B: LoRA Delta W Welch flattening PR(Delta W) / r_LoRA vs K
+    # Panel B: LoRA Delta W Welch flattening PR(Delta W) / r_LoRA vs K at M=0 (headline tight bottleneck ranks)
+    preferred_panel_b = {
+        "EleutherAI/pythia-70m": 4,
+        "HuggingFaceTB/SmolLM2-135M": 4,
+        "Qwen/Qwen2.5-0.5B": 8,
+    }
     for idx, mid in enumerate(llm["models_present"]):
         md = models_map[mid]
         ranks = md.get("ranks") or []
         if not ranks:
             continue
-        r_pick = 16 if 16 in ranks else ranks[len(ranks) // 2]
+        pref_r = preferred_panel_b.get(mid)
+        r_pick = pref_r if (pref_r is not None and pref_r in ranks) else ranks[0]
         wf = md.get("welch_flattening_by_r", {}).get(str(r_pick))
         if wf and wf.get("K_grid"):
             short_name = mid.split("/")[-1]
@@ -872,14 +1033,14 @@ def plot_fig6_llm_crowd_lora(summary_tables: Dict[str, Any], out_path: Path) -> 
                 marker=m_markers[idx % len(m_markers)],
                 linewidth=2.0,
                 markersize=5.5,
-                label=f"{short_name} ($r={r_pick}$)",
+                label=f"{short_name} ($r={r_pick}, M=0$)",
             )
     ax_b.axhline(1.0, color=PALETTE["slate"], linestyle="--", linewidth=1.2, label="Isotropic Welch ETF ($\\mathrm{PR}/r=1$)")
     ax_b.set_xlabel("Concurrent Algorithmic Tasks $K$")
     ax_b.set_ylabel("LoRA Spectral Saturation $\\mathrm{PR}(\\Delta W) / r_{\\mathrm{LoRA}}$")
-    ax_b.set_ylim(0.0, 1.10)
-    ax_b.set_title("(b) LoRA $\\Delta W$ Welch Flattening")
-    ax_b.legend(loc="lower right", fontsize=7.6)
+    ax_b.set_ylim(0.0, 1.12)
+    ax_b.set_title("(b) LoRA $\\Delta W$ Welch Flattening ($M=0$)")
+    ax_b.legend(loc="center right", bbox_to_anchor=(0.98, 0.72), fontsize=7.3)
 
     # Panel C: LoRA SVD-Truncation Negative Controls + WikiText-2 / GSM8K summary
     svd_ctrls: List[Dict[str, Any]] = []
@@ -939,12 +1100,26 @@ def plot_fig6_llm_crowd_lora(summary_tables: Dict[str, Any], out_path: Path) -> 
             ax_c.axhline(1.0, color=PALETTE["slate"], linestyle="--", linewidth=1.2)
             if max(ratios) > 5.0:
                 ax_c.set_yscale("log")
+                ax_c.set_ylim(0.7, max(ratios) * 3.2)
+            else:
+                ax_c.set_ylim(0.0, max(ratios) * 1.35)
             for b, v in zip(bars, ratios):
-                ax_c.text(b.get_x() + b.get_width() / 2.0, v * 1.06, f"{v:.2f}x", ha="center", va="bottom", fontsize=8.0, fontweight="bold")
+                ax_c.text(b.get_x() + b.get_width() / 2.0, v * 1.12, f"{v:.2f}x", ha="center", va="bottom", fontsize=8.0, fontweight="bold")
+            if qwen_gsm_note:
+                ax_c.text(
+                    0.97,
+                    0.95,
+                    qwen_gsm_note,
+                    transform=ax_c.transAxes,
+                    ha="right",
+                    va="top",
+                    fontsize=7.3,
+                    bbox={"boxstyle": "round,pad=0.35", "facecolor": "#F6F8FA", "edgecolor": "#D0D7DE", "alpha": 0.92},
+                )
             ax_c.set_xticks(x)
             ax_c.set_xticklabels(m_names, fontsize=7.8, rotation=12)
             ax_c.set_ylabel("Median WikiText-2 PPL Ratio (Post / Base)")
-            ax_c.set_title("(c) Collateral Perplexity Retention")
+            ax_c.set_title("(c) Collateral Drift (WikiText-2 & GSM8K)")
         else:
             _draw_missing_panel(ax_c, "(c) LoRA SVD & Collateral Controls", "Awaiting B11")
 

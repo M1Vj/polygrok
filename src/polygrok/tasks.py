@@ -1,11 +1,11 @@
 """Experimental task substrates for POLYGROK v1.1.
 
-Implements Reviewer C mandatory fixes:
-- P0-1: D=96 (4,560 pairs) and D=128 (8,128 pairs) vertex-transitive r-regular pair graphs
-        via exact 1-factorization of K_D, plus cyclic difference-triple packings for degree-3
-        TASK-PARITY-K with pairwise overlap <= 1 and K_max >= 3 * d_max.
-- P1-2: Exact MEM-M unit definition (M individual random key-value associations
-        {(x_m, u_mem), y_m}_{m=1}^M with i.i.d. Rademacher y_m and explicit 50/50 batch ratio).
+Core substrate constructions:
+- D=96 (4,560 pairs) and D=128 (8,128 pairs) vertex-transitive r-regular pair graphs
+  via exact 1-factorization of K_D, plus cyclic difference-triple packings for degree-3
+  TASK-PARITY-K with pairwise overlap <= 1 (1,248 triples at D=96, 4.875 * d_max).
+- Exact MEM-M unit definition: M individual random 1-bit key-value associations
+  {(x_m, u_mem), y_m}_{m=1}^M with i.i.d. Rademacher y_m and explicit 50/50 batch ratio.
 """
 
 from __future__ import annotations
@@ -67,7 +67,7 @@ def build_regular_triple_packing(D: int, K: int, seed: int = 0) -> np.ndarray:
     difference triples whose modular edge-lengths {min(x, D-x) for x in {a, b, a+b}} are
     pairwise disjoint and distinct produces vertex-transitive orbits of D triples each
     with guaranteed pairwise overlap <= 1 (every unordered pair appears in at most 1 triple).
-    For D=96, yields >= 1,440 triples (>= 5.6 * d_max for d_max=256).
+    For D=96, yields 1,248 triples (13 cyclic orbits x 96 = 4.875 * d_max for d_max=256).
     """
     if D < 9:
         raise ValueError(f"D must be >= 9 for triple packing, got {D}")
@@ -257,7 +257,7 @@ def make_task_xor_k_data(
 class MemMData:
     """MEM-M: Exact M individual random key-value associations {(x_m, u_mem), y_m}_{m=1}^M.
 
-    Reviewer C P1-2 specification:
+    Unit specification:
     - M counts individual incompressible 1-bit random key-value facts (NOT 1024-sample tasks).
     - x_m in {-1, +1}^D are i.i.d. uniform binary keys.
     - y_m in {-1, +1} are i.i.d. Rademacher random bits.

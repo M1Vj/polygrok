@@ -1,17 +1,17 @@
-# POLYGROK v1.1 Atomic Resumable Colab Burst Schedule (ALL <= 40 min, Budget <= 246 CU / 330 CU hard cap)
+# POLYGROK v1.1 Atomic Resumable GPU Burst Schedule
 project: polygrok
 version: "1.1.0"
-input_dim_D: 96            # P0-1 fix: 4,560 regular degree-2 pairs & 1,440 degree-3 triples (K_max >= 3*d_max)
-architecture: TwoBlockResidualMLP  # P0-2 fix: 2-block residual MLP eliminates rank-1 W_out collapse
-eq_window_steps: 10000     # P1-1 fix: converged equilibrium t_eq plateau window (arXiv:2607.06639v1)
+input_dim_D: 96            # 4,560 regular degree-2 pairs & 1,248 degree-3 cyclic triples (K_max >= 3*d_max)
+architecture: TwoBlockResidualMLP  # 2-block residual MLP eliminating rank-1 W_out gradient collapse
+eq_window_steps: 10000     # Converged equilibrium t_eq plateau window (arXiv:2607.06639v1)
 eq_slope_threshold: 1.0e-4
-alg_mem_batch_ratio: 0.5   # P1-2 fix: exact 50/50 batch ratio for TASK-XOR-K + MEM-M crowding
+alg_mem_batch_ratio: 0.5   # Exact 50/50 batch ratio for TASK-XOR-K + MEM-M crowding
 
 budget:
   planned_cu: 245.48
   hard_cap_cu: 330.0
   kill_gate_cu: 21.60
-  lease_timeout_sec: 2700
+  burst_timeout_sec: 2700
   internal_guard_sec: 2400
 
 bursts:
@@ -70,7 +70,8 @@ bursts:
     gpu: A100
     planned_cu: 14.40
     sgld_chains: 4
-    sgld_draws: 1000
+    sgld_draws: 600
+    sgld_burn_in: 150
     include_norm_matched_and_svd_controls: true
   B10_LLM_Crowd_Smol_Pythia:
     gpu: H100

@@ -1,4 +1,4 @@
-"""Unit tests for POLYGROK v1.1 models (MANDATORY Reviewer C P0-2 rank-1 fix proof & P1-2 LoRA check)."""
+"""Unit tests for POLYGROK v1.1 models (MANDATORY rank-1 fix proof & LoRA check)."""
 
 from __future__ import annotations
 
@@ -39,15 +39,15 @@ def _train_quick(
         return float(((model(vx, vu) > 0.0) == (vy > 0.0)).float().mean().item())
 
 
-def test_p0_2_two_block_eliminates_rank1_w_out_collapse_and_grows_with_k():
-    """MANDATORY Reviewer C P0-2 CPU unit test:
+def test_two_block_eliminates_rank1_w_out_collapse_and_grows_with_k():
+    """MANDATORY CPU unit test:
 
     1. Confirms legacy 1-block scalar-head MLP collapses W_out toward rank 1 under weight decay.
     2. Proves TwoBlockResidualMLP maintains PR(W_out^(1)) > 1 and PR(W_out^(1)) & PR(W_in^(1))
        grow strictly with K across both LayerNorm and No-LayerNorm configurations!
     """
     torch.manual_seed(0)
-    # 1. Confirm P0-2 algebraic collapse on legacy 1-block scalar MLP (no post-LN)
+    # 1. Confirm algebraic collapse on legacy 1-block scalar MLP (no post-LN)
     legacy = OneBlockScalarMLP(D=8, d=16, use_layernorm=True)
     _train_quick(legacy, K=16, D=8, d=16, steps=600, wd=1.5)
     legacy_pr = spectral_metrics(legacy.W_out.weight)["pr"]
@@ -115,8 +115,8 @@ def test_group_k_transformer_1l_2l_and_layer1_mediation():
     assert not torch.allclose(l2, l2_patched)
 
 
-def test_p1_2_lora_linear_scaling_and_exact_fast_svd():
-    """Verify P1-2: LoRA trainable params scale linearly in r_LoRA and fast QR-SVD matches dense SVD."""
+def test_lora_linear_scaling_and_exact_fast_svd():
+    """Verify LoRA trainable params scale linearly in r_LoRA and fast QR-SVD matches dense SVD."""
 
     class ToyBlock(nn.Module):
         def __init__(self) -> None:

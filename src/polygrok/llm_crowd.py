@@ -1,16 +1,16 @@
-"""Substrate D: LLM-CROWD LoRA-bottleneck crowding harness (Reviewer C P1-2 compliant).
+"""Substrate D: LLM-CROWD LoRA-bottleneck crowding harness.
 
-Explicit scope (P1-2):
-- For frozen pretrained LLMs with LoRA adapters Delta W = B A of rank r_LoRA, trainable
-  parameters scale LINEARLY in r_LoRA (P_LoRA proportional to r_LoRA^1, NOT quadratic).
+Design scope:
+- For frozen pretrained LLMs with LoRA adapters Delta W = (alpha / r) B A of rank r_LoRA,
+  trainable parameters scale LINEARLY in r_LoRA (P_LoRA proportional to r_LoRA^1, not quadratic).
 - Accordingly, LLM-CROWD tests:
   1. The fixed-r_LoRA algorithm-memory crowding frontier K_c(r_LoRA, M) as M real SQuAD
-     factual QA associations are co-trained with K compact algorithmic modular/parity tasks.
-  2. LoRA Delta W Welch flattening: PR(Delta W) / r_LoRA -> 1 as K increases within the
-     fixed rank-r_LoRA adapter subspace.
+     factual QA associations are co-trained with K compact 8-bit textual XOR parity tasks.
+  2. LoRA Delta W Welch flattening: PR(Delta W) / r_LoRA -> 1 within the fixed rank-r_LoRA
+     adapter subspace (computed via exact thin-QR core SVD).
   3. Collateral drift: WikiText-2 base perplexity retention and GSM8K symbolic probe.
-- Live-verified ungated HF models: HuggingFaceTB/SmolLM2-135M, EleutherAI/pythia-70m,
-  EleutherAI/pythia-160m, Qwen/Qwen2.5-0.5B.
+- Open-weight ungated HF models: EleutherAI/pythia-70m, HuggingFaceTB/SmolLM2-135M,
+  Qwen/Qwen2.5-0.5B (EleutherAI/pythia-160m supported, deferred in v1.1).
 """
 
 from __future__ import annotations

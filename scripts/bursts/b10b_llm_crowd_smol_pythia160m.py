@@ -8,13 +8,15 @@ import subprocess
 import sys
 import time
 
-sys.path.insert(0, "/content/polygrok/src")
+REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "src"))
 
 try:
     import datasets  # noqa: F401
     import transformers  # noqa: F401
 except ImportError:
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "transformers", "datasets", "accelerate"])
+    raise ImportError("Optional LLM dependencies missing; run `pip install -e '.[llm]'`.")
 
 from datasets import load_dataset
 import numpy as np
@@ -29,7 +31,7 @@ from polygrok.llm_crowd import (
 )
 from polygrok.manifest import write_manifest
 
-OUT_DIR = Path("/content/polygrok/results/manifests")
+OUT_DIR = Path(os.environ.get("POLYGROK_OUT_DIR", str(REPO_ROOT / "results" / "manifests")))
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 T_START = time.monotonic()
 DEADLINE = T_START + 2200.0
@@ -102,7 +104,7 @@ def encode_qa_batch(tokenizer, pairs, max_len: int = 68):
 
 def eval_exact_match(model, tokenizer, pairs, max_eval: int = 128) -> float:
     model.eval()
-    sub = pairs[:max_eval]
+    sub = [pairs[int(i)] for i in np.linspace(0, len(pairs) - 1, min(len(pairs), max_eval), dtype=int)] if pairs else []
     inp, attn, lab = encode_qa_batch(tokenizer, [(p, a) for p, a, *_ in sub])
     inp, attn, lab = inp.to(device), attn.to(device), lab.to(device)
     correct, total = 0, 0

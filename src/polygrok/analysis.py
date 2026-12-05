@@ -238,6 +238,7 @@ def _fit_kc_by_width(
             "K_c": fit["K_c"],
             "slope": fit["slope"],
             "r2": fit["r2"],
+            "censored": fit.get("censored"),
             "x_grid": xs,
             "rates": [round(r, 4) for r in rates],
             "n_seeds": n_seeds,
@@ -378,19 +379,20 @@ def compute_law1_scaling(bursts: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
     deg3_runs = bursts.get("B03a", {}).get("payload", {}).get("deg3_runs", [])
     if deg3_runs:
         kc_deg3 = _fit_kc_by_width(deg3_runs, x_key="K", success_fn=lambda r: r.get("summary", {}).get("grokked", False))
-        ds3 = [int(k) for k in sorted(kc_deg3.keys(), key=int)]
+        ds3 = [int(k) for k in sorted(kc_deg3.keys(), key=int) if kc_deg3[k].get("censored") is None]
         ks3 = [kc_deg3[str(d)]["K_c"] for d in ds3]
         nu_deg3 = fit_power_law_bootstrap(ds3, ks3, n_boot=2000, seed=42) if len(ds3) >= 2 else {}
         result["task_parity_deg3"] = {
             "source": "B03a",
             "kc_by_d": kc_deg3,
             "nu_deg3": nu_deg3,
+            "all_left_censored": len(ds3) == 0,
         }
         result["available"] = True
     else:
         result["task_parity_deg3"] = None
 
-    # 1d. SPARSE-CIRCUIT-K (nu_sim + sparsity sensitivity)
+    # 1d. SPARSE-CIRCUIT-K (nu_sim + sparsity sensitivity; guard right-censored all-1.0 grids)
     sparse_s4: List[Dict[str, Any]] = []
     sparse_sens: List[Dict[str, Any]] = []
     sparse_src = "none"
@@ -410,8 +412,16 @@ def compute_law1_scaling(bursts: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
             sparse_s4, x_key="K", success_fn=lambda r: float(r.get("active_sign_acc", 0.0)) >= 0.90
         )
         ds_s = [int(k) for k in sorted(kc_strict.keys(), key=int)]
-        ks_s = [kc_strict[str(d)]["K_c"] for d in ds_s]
-        nu_sim = fit_power_law_bootstrap(ds_s, ks_s, n_boot=2000, seed=42) if len(ds_s) >= 2 else {}
+        right_censored = [d for d in ds_s if kc_strict[str(d)].get("censored") in ("right", "right_nonmonotonic")]
+        ds_unc = [d for d in ds_s if kc_strict[str(d)].get("censored") is None]
+        ks_unc = [kc_strict[str(d)]["K_c"] for d in ds_unc]
+        nu_sim = fit_power_law_bootstrap(ds_unc, ks_unc, n_boot=2000, seed=42) if len(ds_unc) >= 3 else {}
+        solved_ratios = [
+            float(r["config"]["K"]) / max(float(r["config"]["d"]), 1.0)
+            for r in sparse_s4
+            if r.get("solved") and "config" in r and "K" in r["config"] and "d" in r["config"]
+        ]
+        max_solved_k_over_d = max(solved_ratios) if solved_ratios else None
 
         sens_by_s: Dict[str, Any] = {}
         if sparse_sens:
@@ -420,11 +430,11 @@ def compute_law1_scaling(bursts: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
                 by_s[int(r.get("config", {}).get("s", 0))].append(r)
             for s_val, s_runs in sorted(by_s.items()):
                 kc_s = _fit_kc_by_width(s_runs, x_key="K", success_fn=lambda r: r.get("solved", False))
-                ds_sv = [int(k) for k in sorted(kc_s.keys(), key=int)]
+                ds_sv = [int(k) for k in sorted(kc_s.keys(), key=int) if kc_s[k].get("censored") is None]
                 ks_sv = [kc_s[str(d)]["K_c"] for d in ds_sv]
                 sens_by_s[str(s_val)] = {
                     "kc_by_d": kc_s,
-                    "nu_sim": fit_power_law_bootstrap(ds_sv, ks_sv, n_boot=1000, seed=42) if len(ds_sv) >= 2 else {},
+                    "nu_sim": fit_power_law_bootstrap(ds_sv, ks_sv, n_boot=1000, seed=42) if len(ds_sv) >= 3 else {},
                 }
 
         result["sparse_circuit_k"] = {
@@ -432,6 +442,10 @@ def compute_law1_scaling(bursts: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
             "kc_by_d_strict": kc_strict,
             "kc_by_d_soft_90": kc_soft,
             "nu_sim": nu_sim,
+            "grid_censored": len(right_censored) > 0,
+            "right_censored_widths": right_censored,
+            "uncensored_widths": ds_unc,
+            "max_solved_k_over_d": max_solved_k_over_d,
             "sparsity_sensitivity": sens_by_s,
         }
         result["available"] = True
@@ -573,6 +587,11 @@ def compute_law2_critical_slowing_down(
         ts_fit = ts_fit_maj if len(ts_fit_maj) >= 3 else ts_fit_all
 
         fit = fit_critical_slowing_down(ks_fit, ts_fit) if len(ks_fit) >= 3 else {}
+        fit_all = (
+            fit_critical_slowing_down(ks_fit_all, ts_fit_all)
+            if (len(ks_fit_all) > len(ks_fit) and len(ks_fit_all) >= 3)
+            else None
+        )
         has_same_horizon_transition = bool(rates_all) and (min(rates_all) < 0.5 < max(rates_all))
         kc_same_horizon = float(fit_logistic_kc(ks_all, rates_all)["K_c"]) if len(ks_all) >= 2 else None
         kc_logistic_entry = law1_kc_by_d.get(str(d_val))
@@ -608,6 +627,7 @@ def compute_law2_critical_slowing_down(
             "d": d_val,
             "series": series,
             "fit": fit,
+            "fit_all_seeds": fit_all,
             "K_c_logistic": kc_logistic,
             "K_c_logistic_source": kc_logistic_source,
             "K_c_logistic_law1_ref": kc_law1_ref,
@@ -701,12 +721,12 @@ def _aggregate_spectral_regime(
         valid_eq = [
             (row["pi_congestion"], row["matrices"][mname]["delta_pr_eq_mean"])
             for row in rows
-            if row["matrices"][mname]["delta_pr_eq_mean"] is not None
+            if row["matrices"][mname]["delta_pr_eq_mean"] is not None and row.get("grok_rate", 0.0) >= 0.5
         ]
         valid_grok = [
             (row["pi_congestion"], row["matrices"][mname]["delta_pr_grok_mean"])
             for row in rows
-            if row["matrices"][mname]["delta_pr_grok_mean"] is not None
+            if row["matrices"][mname]["delta_pr_grok_mean"] is not None and row.get("grok_rate", 0.0) >= 0.5
         ]
         valid_eq.sort(key=lambda t: t[0])
         valid_grok.sort(key=lambda t: t[0])
@@ -811,7 +831,10 @@ def compute_law3_welch_inversion(bursts: Dict[str, Dict[str, Any]]) -> Dict[str,
 
             grok_sum = rec.get("grok_summary") or rec.get("eq_summary") or {}
             grokked = bool(grok_sum.get("grokked", True))
-            in_superpos = (dpr_eq.get("W_in_1") is not None and dpr_eq["W_in_1"] > 0.0 and grokked)
+            ctrl_rec = rec.get("controls") or {}
+            val_clean_rec = ctrl_rec.get("val_clean")
+            grokked_clean = bool(grokked and (val_clean_rec is None or float(val_clean_rec) >= 0.90))
+            in_superpos = (dpr_eq.get("W_in_1") is not None and dpr_eq["W_in_1"] > 0.0 and grokked_clean)
             simultaneous_drop = bool(
                 in_superpos
                 and (delta_llc is not None and delta_llc < 0.0)
@@ -830,6 +853,8 @@ def compute_law3_welch_inversion(bursts: Dict[str, Dict[str, Any]]) -> Dict[str,
                     "pi_congestion": round(pi_val, 5),
                     "use_layernorm": use_ln,
                     "grokked": grokked,
+                    "grokked_clean": grokked_clean,
+                    "val_clean": val_clean_rec,
                     "delta_pr_eq": dpr_eq,
                     "pr_mem_win1": spec_mem.get("W_in_1", {}).get("pr"),
                     "pr_eq_win1": spec_eq.get("W_in_1", {}).get("pr"),
@@ -870,9 +895,17 @@ def compute_law3_welch_inversion(bursts: Dict[str, Dict[str, Any]]) -> Dict[str,
         low_ctrl = [c for c in (clean_ctrl or controls_rows) if c["pi_congestion"] <= 0.25]
         high_ctrl = [c for c in (clean_ctrl or controls_rows) if c["pi_congestion"] >= 0.50]
 
+        clean_slt = [r for r in parsed_slt if r.get("grokked_clean")]
+        noln_clean = [r for r in clean_slt if not r.get("use_layernorm", True)]
         result["slt_dds_act"] = {
             "source": slt_src,
             "records": parsed_slt,
+            "n_total_records": len(parsed_slt),
+            "n_grokked_clean": len(clean_slt),
+            "n_dds_drop_clean": sum(1 for r in clean_slt if (r.get("delta_dds_active_dim") or 0.0) < 0.0),
+            "n_act_drop_clean": sum(1 for r in clean_slt if (r.get("delta_act_h1_r_eff") or 0.0) < 0.0),
+            "n_noln_clean": len(noln_clean),
+            "n_noln_llc_drop_clean": sum(1 for r in noln_clean if (r.get("delta_lambda_llc") or 0.0) < 0.0),
             "n_superposition_records": total_superpos,
             "n_simultaneous_inversion": decoupled_superpos,
             "inversion_consistency_rate": (decoupled_superpos / total_superpos) if total_superpos > 0 else None,
@@ -963,8 +996,28 @@ def compute_law4_ssb_crowding_llm(
         regime_bins: Dict[str, List[Dict[str, Any]]] = {"sub_critical": [], "critical_band": [], "overloaded": []}
         best_bimodal_example: Optional[Dict[str, Any]] = None
         best_bimodal_sig: Optional[Dict[str, Any]] = None
+        best_true_bimodal: Optional[Dict[str, Any]] = None
         best_gini = -1.0
         best_sig_score = -1.0
+        best_valley_score = -1.0
+
+        def _check_valley_bimodal(cand: Dict[str, Any]) -> None:
+            nonlocal best_valley_score, best_true_bimodal
+            pts = cand.get("per_task_val_accs") or []
+            if len(pts) < 24:
+                return
+            arr = np.asarray(pts, dtype=float)
+            hi = int((arr >= 0.85).sum())
+            lo = int((arr <= 0.60).sum())
+            mid = len(arr) - hi - lo
+            # True valley-separated bimodality: >=10 clear winners, >=10 clear losers, <=5 intermediate
+            if hi >= 10 and lo >= 10 and mid <= 5:
+                balance = min(hi, lo) / max(len(arr), 1)
+                untrunc_bonus = 1.5 if len(pts) == int(cand["K"]) else 1.0
+                vscore = float(cand.get("gini") or 0.0) * balance * math.log1p(len(arr)) * untrunc_bonus
+                if vscore > best_valley_score:
+                    best_valley_score = vscore
+                    best_true_bimodal = {**cand, "winners": hi, "intermediate": mid, "losers": lo}
 
         for r in xor_runs:
             ssb = r.get("ssb")
@@ -986,6 +1039,7 @@ def compute_law4_ssb_crowding_llm(
             pts = ssb.get("per_task_val_accs", [])
             dip_p = ssb.get("hartigan_p")
             cand = {
+                "source": xor_src,
                 "d": d_val,
                 "K": k_val,
                 "seed": cfg.get("seed"),
@@ -994,6 +1048,7 @@ def compute_law4_ssb_crowding_llm(
                 "hartigan_p": dip_p,
                 "per_task_val_accs": pts,
             }
+            _check_valley_bimodal(cand)
             if len(pts) >= 24 and dip_p is not None and float(dip_p) < 0.05:
                 score = g * math.log1p(len(pts))
                 if score > best_sig_score:
@@ -1002,7 +1057,29 @@ def compute_law4_ssb_crowding_llm(
             if len(pts) >= 8 and g > best_gini:
                 best_gini = g
                 best_bimodal_example = cand
-        if best_bimodal_sig is not None:
+
+        # Also inspect B01 pilot LN runs for clean valley-separated bimodal showcases (un-truncated n == K)
+        if "B01" in bursts:
+            for r in bursts["B01"].get("payload", {}).get("xor_pilot_ln", []):
+                ssb = r.get("ssb")
+                cfg = r.get("config", {})
+                if not ssb or "d" not in cfg or "K" not in cfg:
+                    continue
+                cand_p = {
+                    "source": "B01 (pilot)",
+                    "d": int(cfg["d"]),
+                    "K": int(cfg["K"]),
+                    "seed": cfg.get("seed"),
+                    "gini": float(ssb.get("gini", 0.0)),
+                    "hartigan_dip": ssb.get("hartigan_dip"),
+                    "hartigan_p": ssb.get("hartigan_p"),
+                    "per_task_val_accs": ssb.get("per_task_val_accs", []),
+                }
+                _check_valley_bimodal(cand_p)
+
+        if best_true_bimodal is not None:
+            best_bimodal_example = best_true_bimodal
+        elif best_bimodal_sig is not None:
             best_bimodal_example = best_bimodal_sig
 
         def _agg_ssb_bin(items: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
@@ -1295,10 +1372,18 @@ def compute_law4_ssb_crowding_llm(
                         ),
                     }
 
+            ppl_ratios_m0: List[float] = []
+            ppl_ratios_mpos: List[float] = []
             for r in runs:
                 pa = r.get("wikitext_ppl_after")
-                if base_ppl and pa is not None and math.isfinite(float(pa)) and float(base_ppl) > 0:
-                    ppl_ratios.append(float(pa) / float(base_ppl))
+                run_base = r.get("wikitext_ppl_base") or base_ppl
+                if run_base and pa is not None and math.isfinite(float(pa)) and float(run_base) > 0:
+                    rat = float(pa) / float(run_base)
+                    ppl_ratios.append(rat)
+                    if int(r.get("M_squad", 0)) == 0:
+                        ppl_ratios_m0.append(rat)
+                    else:
+                        ppl_ratios_mpos.append(rat)
                 if r.get("gsm8k_after"):
                     gsm8k_probes.append(
                         {
@@ -1351,6 +1436,8 @@ def compute_law4_ssb_crowding_llm(
                 "base_wikitext_ppl": base_ppl,
                 "mean_ppl_after": _safe_mean([r.get("wikitext_ppl_after") for r in runs]),
                 "mean_ppl_ratio": _safe_mean(ppl_ratios),
+                "mean_ppl_ratio_m0": _safe_mean(ppl_ratios_m0),
+                "mean_ppl_ratio_mpos": _safe_mean(ppl_ratios_mpos),
                 "median_ppl_ratio": float(np.median(ppl_ratios)) if ppl_ratios else None,
                 "max_ppl_ratio": float(max(ppl_ratios)) if ppl_ratios else None,
                 "mean_crowding_drop_maxK": _safe_mean(crowding_drops),
@@ -1415,9 +1502,7 @@ def load_and_verify_manifests(
         data = json.loads(p.read_text(encoding="utf-8"))
         burst_id = str(data.get("burst_id", ""))
         if p.name == "SUMMARY_aggregate.json" or burst_id == "SUMMARY_aggregate":
-            verified_files.append(
-                {"file": p.name, "burst_id": burst_id, "burst_key": "SUMMARY", "sha256": info, "verified": True}
-            )
+            # Skip embedding prior SUMMARY_aggregate.json inside verified_files to prevent stale self-referential hashes
             continue
 
         bkey = classify_burst_key(burst_id, p.name)
@@ -1449,7 +1534,7 @@ def load_and_verify_manifests(
     )
 
 
-def render_summary_markdown(aggregate: Dict[str, Any]) -> str:
+def render_summary_markdown(aggregate: Dict[str, Any], *, summary_sha256: Optional[str] = None) -> str:
     """Render structured markdown summary tables for Laws 1-4."""
     cov = aggregate["coverage"]
     st = aggregate["summary_tables"]
@@ -1470,6 +1555,8 @@ def render_summary_markdown(aggregate: Dict[str, Any]) -> str:
         sha = str(vf.get("sha256", ""))[:16]
         status = "PASS" if vf.get("verified") else f"FAIL ({vf.get('error', '')})"
         lines.append(f"| `{vf['file']}` | `{vf.get('burst_key', '—')}` | `{vf.get('burst_id', '—')}` | `{sha}` | {status} |")
+    if summary_sha256:
+        lines.append(f"| `SUMMARY_aggregate.json` | `SUMMARY` | `SUMMARY_aggregate` | `{summary_sha256[:16]}` | PASS |")
 
     # Law 1
     l1 = st["law1_scaling"]
@@ -1536,12 +1623,18 @@ def render_summary_markdown(aggregate: Dict[str, Any]) -> str:
                 f"[{_fmt(f.get('ci_low'))}, {_fmt(f.get('ci_high'))}] | {_fmt(f.get('r2'))} | — |"
             )
         sp = l1.get("sparse_circuit_k")
-        if sp and sp.get("nu_sim"):
-            f = sp["nu_sim"]
-            lines.append(
-                f"| SPARSE-CIRCUIT-K ($\\nu_{{sim}}$, s=4) | `{sp['source']}` | {_fmt(f.get('nu'))} | "
-                f"[{_fmt(f.get('ci_low'))}, {_fmt(f.get('ci_high'))}] | {_fmt(f.get('r2'))} | — |"
-            )
+        if sp:
+            f = sp.get("nu_sim") or {}
+            if f.get("nu") is not None:
+                lines.append(
+                    f"| SPARSE-CIRCUIT-K ($\\nu_{{sim}}$, s=4) | `{sp['source']}` | {_fmt(f.get('nu'))} | "
+                    f"[{_fmt(f.get('ci_low'))}, {_fmt(f.get('ci_high'))}] | {_fmt(f.get('r2'))} | — |"
+                )
+            elif sp.get("max_solved_k_over_d") is not None:
+                lines.append(
+                    f"| SPARSE-CIRCUIT-K (s=4, right-censored) | `{sp['source']}` | — *(grid-censored)* | "
+                    f"Max solved: $\\ge {sp['max_solved_k_over_d']:.2f}\\times d$ | — | — |"
+                )
         gk = l1.get("group_k")
         if gk:
             f1 = gk.get("nu_1L") or {}
@@ -1558,15 +1651,25 @@ def render_summary_markdown(aggregate: Dict[str, Any]) -> str:
                     f"| GROUP-K (2-Layer) | `{gk['source']}` | {_fmt(f2.get('nu'))} | "
                     f"[{_fmt(f2.get('ci_low'))}, {_fmt(f2.get('ci_high'))}] | {_fmt(f2.get('r2'))} | {gap_s} |"
                 )
-            med = gk.get("layer1_mediation_grokked") or gk.get("layer1_mediation_all")
-            if med:
+            med_g = gk.get("layer1_mediation_grokked")
+            med_a = gk.get("layer1_mediation_all")
+            if med_g:
                 lines.extend(
                     [
                         "",
-                        f"**GROUP-K 2L Layer-1 Activation-Patching Mediation** ($n={med['n_runs']}$): "
-                        f"Task-0 match = {_fmt(med.get('match_task0_mean'))}, "
-                        f"Task-1 match = {_fmt(med.get('match_task1_mean'))}, "
-                        f"Shared-Adder conjugated match = {_fmt(med.get('match_shared_adder_mean'))}.",
+                        f"**GROUP-K 2L Layer-1 Activation-Patching Mediation (grokked, $n={med_g['n_runs']}$):** "
+                        f"Task-0 match = {_fmt(med_g.get('match_task0_mean'))}, "
+                        f"Task-1 match = {_fmt(med_g.get('match_task1_mean'))}, "
+                        f"Shared-Adder conjugated match = {_fmt(med_g.get('match_shared_adder_mean'))}.",
+                    ]
+                )
+            elif med_a:
+                lines.extend(
+                    [
+                        "",
+                        f"**GROUP-K 2L Layer-1 Activation-Patching Mediation:** `0 / {med_a['n_runs']}` 2-Layer $K \\ge 2$ runs grokked "
+                        f"(unpatched models stayed at uniform chance $1/53 = 0.019$); Layer-1 patching mediation is therefore "
+                        f"inapplicable on converged circuits (ungrokked raw diagnostic: shared-adder = {_fmt(med_a.get('match_shared_adder_mean'))}).",
                     ]
                 )
 
@@ -1578,8 +1681,8 @@ def render_summary_markdown(aggregate: Dict[str, Any]) -> str:
     else:
         lines.extend(
             [
-                "| Width $d$ | $K_{c,\\mathrm{dyn}}$ | Logistic $K_c$ | $|K_{c,\\mathrm{dyn}} - K_c|/K_c$ | Exponent $\\gamma$ | $\\Delta\\mathrm{AIC}$ vs. Exp | $R^2_{\\log}$ |",
-                "|---:|---:|---:|---:|---:|---:|---:|",
+                "| Width $d$ | $K_{c,\\mathrm{dyn}}$ | Logistic $K_c$ | $|K_{c,\\mathrm{dyn}} - K_c|/K_c$ | Exponent $\\gamma$ | $\\Delta\\mathrm{AIC}$ | $\\Delta\\mathrm{AIC}_c$ | $R^2_{\\log}$ |",
+                "|---:|---:|---:|---:|---:|---:|---:|---:|",
             ]
         )
         for d_str, entry in sorted(l2["by_width"].items(), key=lambda kv: int(kv[0])):
@@ -1587,18 +1690,18 @@ def render_summary_markdown(aggregate: Dict[str, Any]) -> str:
             lines.append(
                 f"| {d_str} | {_fmt(f.get('K_c_dyn'), 2)} | {_fmt(entry.get('K_c_logistic'), 2)} | "
                 f"{_fmt(entry.get('rel_diff_kc_dyn_vs_logistic'), 3)} | {_fmt(f.get('gamma'), 3)} | "
-                f"{_fmt(f.get('delta_aic_vs_exp'), 2, signed=True)} | {_fmt(f.get('r2_log'), 3)} |"
+                f"{_fmt(f.get('delta_aic_vs_exp'), 2, signed=True)} | {_fmt(f.get('delta_aicc_vs_exp'), 2, signed=True)} | {_fmt(f.get('r2_log'), 3)} |"
             )
 
     # Law 3
     l3 = st["law3_welch_inversion"]
-    lines.extend(["", "## Law 3 — Welch-Frame Rank-Complexity Inversion (Transient $t_{\\mathrm{grok}}$ & Converged $t_{\\mathrm{eq}}$)", ""])
+    lines.extend(["", "## Law 3 — Welch-Frame Rank-Complexity Decoupling (Transient $t_{\\mathrm{grok}}$ & Converged $t_{\\mathrm{eq}}$)", ""])
     if not l3.get("available"):
         lines.append("_No Law 3 manifests present yet._")
     else:
         lines.extend(
             [
-                "| Norm Mode | Matrix | Low-$\\Pi$ $\\Delta\\mathrm{PR}_{\\mathrm{grok}}$ | High-$\\Pi$ $\\Delta\\mathrm{PR}_{\\mathrm{grok}}$ | Low-$\\Pi$ $\\Delta\\mathrm{PR}_{\\mathrm{eq}}$ | High-$\\Pi$ $\\Delta\\mathrm{PR}_{\\mathrm{eq}}$ | Crossover $\\Pi^*_{\\mathrm{eq}}$ | Inverted ($t_{\\mathrm{eq}}$)? |",
+                "| Norm Mode | Matrix | Low-$\\Pi$ $\\Delta\\mathrm{PR}_{\\mathrm{grok}}$ | High-$\\Pi$ $\\Delta\\mathrm{PR}_{\\mathrm{grok}}$ | Low-$\\Pi$ $\\Delta\\mathrm{PR}_{\\mathrm{eq}}$ | High-$\\Pi$ $\\Delta\\mathrm{PR}_{\\mathrm{eq}}$ | Crossover $\\Pi^*_{\\mathrm{eq}}$ | Strict Overshoot ($>0$)? |",
                 "|---|---|---:|---:|---:|---:|---:|---|",
             ]
         )
@@ -1618,13 +1721,18 @@ def render_summary_markdown(aggregate: Dict[str, Any]) -> str:
 
         slt = l3.get("slt_dds_act")
         if slt:
+            n_clean = slt.get("n_grokked_clean", 0)
             lines.extend(
                 [
                     "",
-                    f"**SLT-LLC / Fisher-Gram DDS / Conditional Activation Rank Decoupling** (`{slt['source']}`): "
-                    f"{slt['n_simultaneous_inversion']} / {slt['n_superposition_records']} superposition runs show simultaneous "
-                    "$\\Delta\\mathrm{PR}_{\\mathrm{eq}}(W_{in,1})>0$ with $\\Delta\\lambda_{\\mathrm{LLC}}<0$, "
-                    "$\\Delta\\mathrm{DDS}<0$, and $\\Delta r_{\\mathrm{eff}}(H|u_k)<0$.",
+                    f"**SLT-LLC / Fisher-Gram DDS / Conditional Activation Rank Decoupling** (`{slt['source']}`, "
+                    f"$n={n_clean}$ cleanly grokked / {slt.get('n_total_records', len(slt.get('records', [])))} total probes): "
+                    f"Strict $\\Delta\\mathrm{{PR}}_{{\\mathrm{{eq}}}}(W_{{in,1}})>0$ overshoot above MP $t_{{\\mathrm{{mem}}}}$ bulk = "
+                    f"`{slt['n_superposition_records']} / {n_clean}` (falsified); "
+                    f"complexity drops on cleanly grokked runs: Fisher-Gram $\\Delta\\mathrm{{DDS}}<0$ in "
+                    f"`{slt.get('n_dds_drop_clean', 0)} / {n_clean}`, activation rank $\\Delta r_{{\\mathrm{{eff}}}}(H_1|u_k)<0$ in "
+                    f"`{slt.get('n_act_drop_clean', 0)} / {n_clean}`, No-LN $\\Delta\\lambda_{{\\mathrm{{LLC}}}}<0$ in "
+                    f"`{slt.get('n_noln_llc_drop_clean', 0)} / {slt.get('n_noln_clean', 0)}`.",
                 ]
             )
         nc = l3.get("negative_controls")
@@ -1667,6 +1775,32 @@ def render_summary_markdown(aggregate: Dict[str, Any]) -> str:
                     f"{_fmt(jac.get('mean_jaccard'))} | {_fmt(jac.get('expected_random_jaccard'))} | "
                     f"{_fmt(jac.get('ratio_to_random'), 2)} |"
                 )
+        elif ssb and ssb.get("regimes"):
+            lines.extend(
+                [
+                    "### 4a. Spontaneous Symmetry Breaking Across Capacity Regimes",
+                    "",
+                    "| Regime | Runs | Mean Gini $G_{\\mathrm{SSB}}$ | Peak Gini $G_{\\mathrm{SSB}}$ |",
+                    "|---|---:|---:|---:|",
+                ]
+            )
+            for rk, rlbl in (
+                ("sub_critical", "Sub-Critical ($K < 0.7 K_c$)"),
+                ("critical_band", "Critical Band ($0.7\\text{–}1.5 K_c$)"),
+                ("overloaded", "Overloaded ($K > 1.5 K_c$)"),
+            ):
+                rb = ssb["regimes"].get(rk)
+                if rb:
+                    lines.append(
+                        f"| {rlbl} | {rb['n_runs']} | {_fmt(rb.get('gini_mean'))} | {_fmt(rb.get('gini_max'))} |"
+                    )
+            rep_b = ssb.get("representative_bimodal")
+            if rep_b and rep_b.get("winners") is not None:
+                lines.append(
+                    f"\n> **Representative Bimodal Showcase (`{rep_b.get('source', 'B01')}`, $d={rep_b['d']}, K={rep_b['K']}$):** "
+                    f"winners/mid/losers = `{rep_b['winners']}/{rep_b['intermediate']}/{rep_b['losers']}`, "
+                    f"$G_{{\\mathrm{{SSB}}}} = {_fmt(rep_b.get('gini'))}$, Hartigan $p = {_fmt(rep_b.get('hartigan_p'), 4)}$."
+                )
 
         cc = l4.get("coupled_crowding")
         if cc:
@@ -1675,15 +1809,16 @@ def render_summary_markdown(aggregate: Dict[str, Any]) -> str:
                     "",
                     "### 4b. Coupled TASK-XOR-K + MEM-M Crowding Frontier",
                     "",
-                    "| Width $d$ | $K_{c,0}$ | $M_{c,0}$ | $\\beta_K$ | $\\beta_M$ | $R^2$ |",
-                    "|---:|---:|---:|---:|---:|---:|",
+                    "| Width $d$ | $K_{c,0}$ | $M_{c,0}$ | $\\beta_K$ | $\\beta_M$ | $R^2$ | Note |",
+                    "|---:|---:|---:|---:|---:|---:|---|",
                 ]
             )
             for d_str, entry in sorted(cc["by_width"].items(), key=lambda kv: int(kv[0])):
                 cl = entry.get("sub_threshold_crowding_law") or entry.get("crowding_law") or {}
+                note = "lower bound hit ($\\beta_M=0.15$)" if cl.get("bound_hit_beta_M") else "interior fit"
                 lines.append(
                     f"| {d_str} | {_fmt(cl.get('Kc0'), 1)} | {_fmt(cl.get('Mc0'), 0)} | "
-                    f"{_fmt(cl.get('beta_K'))} | {_fmt(cl.get('beta_M'))} | {_fmt(cl.get('r2'))} |"
+                    f"{_fmt(cl.get('beta_K'))} | {_fmt(cl.get('beta_M'))} | {_fmt(cl.get('r2'))} | {note} |"
                 )
                 re_info = entry.get("reentrant_rebound")
                 if re_info and re_info.get("reentrant_observed"):
@@ -1753,7 +1888,7 @@ def run_analysis(
     if summary_md_path is not None:
         md_path = Path(summary_md_path)
         md_path.parent.mkdir(parents=True, exist_ok=True)
-        md_text = render_summary_markdown(aggregate)
+        md_text = render_summary_markdown(aggregate, summary_sha256=digest)
         hits = privacy_scan_text(md_text)
         if hits:
             raise ValueError(f"Refusing to write {md_path}: privacy/secret pattern matched: {hits}")

@@ -8,7 +8,9 @@ from pathlib import Path
 import sys
 import time
 
-sys.path.insert(0, "/content/polygrok/src")
+REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "src"))
 
 import numpy as np
 import torch
@@ -17,7 +19,7 @@ from polygrok.manifest import write_manifest
 from polygrok.metrics import fit_logistic_kc, fit_power_law_bootstrap
 from polygrok.trainers import train_batched_mem_m, train_batched_xor_k
 
-OUT_DIR = Path("/content/polygrok/results/manifests")
+OUT_DIR = Path(os.environ.get("POLYGROK_OUT_DIR", str(REPO_ROOT / "results" / "manifests")))
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 T_START = time.monotonic()
 DEADLINE = T_START + 2200.0  # Strict <= 36.7m internal guard (lease timeout 2700s)
@@ -143,7 +145,7 @@ for d_val, k_list in pilot_specs.items():
             flush=True,
         )
 
-# Step 3: Mandatory No-LayerNorm ablation at d=64 (P0-2 + P1-1)
+# Step 3: Mandatory No-LayerNorm ablation at d=64
 noln_runs = []
 if time.monotonic() < DEADLINE - 180:
     noln_cfgs = [{"K": k, "seed": s} for k in [1, 4, 12, 24, 48, 72] for s in (0, 1, 2)]

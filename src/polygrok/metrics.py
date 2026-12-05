@@ -1,10 +1,10 @@
 """Spectral, Converged-Equilibrium t_eq, SLT/LLC, DDS, SSB, and Statistical Fitters for POLYGROK v1.1.
 
-Implements Reviewer C fixes:
-- P0-2: Normalized spectral saturation PR / min(d, max_rank_bound) when K < d - D,
-        plus Welch coherence and full multi-matrix evaluation (W_in_1, W_out_1, W_in_2).
-- P1-1: Converged-equilibrium t_eq tracking (|Delta PR| / Delta t < 1e-4 over 10k post-grok steps)
-        alongside transient t_grok per arXiv:2607.06639v1.
+Core measurement design:
+- Normalized spectral saturation PR / min(d, max_rank_bound), Welch coherence, and full
+  multi-matrix evaluation across W_in_1, W_out_1, and W_in_2.
+- Converged-equilibrium t_eq tracking (|Delta PR| / Delta t < 1e-4 over 10k post-grok steps)
+  alongside transient t_grok per arXiv:2607.06639v1.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from __future__ import annotations
 import copy
 from dataclasses import dataclass, field
 import math
-from typing import Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 from scipy import optimize
@@ -51,7 +51,7 @@ def spectral_metrics(
     s2 = s * s
     pr = float(((s2.sum() ** 2) / (s2 * s2).sum().clamp_min(1e-24)).item())
 
-    # Normalized spectral saturation against min(d, max_rank_bound) per Reviewer C P0-2
+    # Normalized spectral saturation against min(d, max_rank_bound)
     eff_cap = min(d_min, int(max_rank_bound)) if max_rank_bound is not None else d_min
     eff_cap = max(1, eff_cap)
 
@@ -85,7 +85,7 @@ class TrajectoryPoint:
 class EquilibriumTracker:
     """Tracks t_mem, transient t_grok, and converged equilibrium t_eq (arXiv:2607.06639v1).
 
-    Equilibrium criterion (Reviewer C P1-1):
+    Equilibrium criterion:
       - t_mem: first step with train_acc >= 0.99 and val_acc <= 0.55 (fallback: first train_acc >= 0.98
                before grokking, or minimum val_acc while train_acc >= 0.95).
       - t_grok: first step with val_acc >= 0.95.
@@ -266,9 +266,11 @@ def compute_dds(
     """
     model.eval()
     n = min(n_samples, x.shape[0])
-    xs = x[:n]
-    us = u[:n]
-    ys = ((y[:n] + 1.0) * 0.5).float()
+    # Deterministic stratified sampling across the full dataset (avoids single-task slicing bias)
+    idx = torch.linspace(0, x.shape[0] - 1, n, device=x.device).long()
+    xs = x[idx]
+    us = u[idx]
+    ys = ((y[idx] + 1.0) * 0.5).float()
 
     params = [p for p in model.parameters() if p.requires_grad]
     # Compute per-sample gradients via loop (n<=128 is <50ms on GPU and safe across all PyTorch ops)
@@ -366,8 +368,9 @@ def compute_sgld_llc(
                     noise = torch.randn(p.shape, generator=gen, device=device, dtype=p.dtype) * noise_std
                     p.add_(-0.5 * eps * drift + noise)
             if step >= burn_in:
+                idx_eval = torch.randint(0, N, (min(batch_size, N),), generator=gen, device=device)
                 with torch.no_grad():
-                    cur_l = float(F.binary_cross_entropy_with_logits(model(x[idx], u[idx]), y_bin[idx]).item())
+                    cur_l = float(F.binary_cross_entropy_with_logits(model(x[idx_eval], u[idx_eval]), y_bin[idx_eval]).item())
                 losses.append(cur_l)
         mean_l = float(np.mean(losses)) if losses else base_loss
         llc_c = max(0.0, float(N * beta * (mean_l - base_loss)))
@@ -522,14 +525,32 @@ def _gcm_lcm_dip(x_sorted: np.ndarray) -> float:
     return 0.5 * best_sup
 
 
-def hartigan_dip_test(values: Sequence[float], n_boot: int = 1000, seed: int = 0) -> Dict[str, float]:
-    """Compute Hartigan's dip statistic and exact uniform-null bootstrap p-value."""
-    arr = np.sort(np.asarray(values, dtype=np.float64))
-    n = len(arr)
-    dip = _gcm_lcm_dip(arr)
-    if n < 4:
-        return {"dip": dip, "p_value": 1.0, "n": float(n)}
+def hartigan_dip_test(
+    values: Sequence[float],
+    n_boot: int = 1000,
+    seed: int = 0,
+    quantization_step: Optional[float] = None,
+) -> Dict[str, float]:
+    """Compute Hartigan's dip statistic and uniform-null bootstrap p-value with discrete-tie continuity correction."""
+    raw = np.sort(np.asarray(values, dtype=np.float64))
+    n = len(raw)
+    if n < 4 or (raw[-1] - raw[0]) <= 1e-9:
+        return {"dip": 0.0, "p_value": 1.0, "n": float(n)}
     rng = np.random.default_rng(seed)
+    uniq = np.unique(raw)
+    arr = raw
+    # Continuity-jitter quantized accuracy lattices (e.g., multiples of 1/256 with heavy ties at 1.0)
+    # to prevent 100% false-positive dip inflation against a continuous Uniform(0, 1) null.
+    if quantization_step is not None and quantization_step > 0.0:
+        step = float(quantization_step)
+        arr = np.sort(raw + rng.uniform(-0.5 * step, 0.5 * step, size=n))
+    elif len(uniq) < max(4, int(0.85 * n)):
+        diffs = np.diff(uniq)
+        pos_diffs = diffs[diffs > 1e-9]
+        inferred = float(np.median(pos_diffs)) if pos_diffs.size > 0 else 1.0 / 256.0
+        step = float(np.clip(inferred, 1e-4, 0.05))
+        arr = np.sort(raw + rng.uniform(-0.5 * step, 0.5 * step, size=n))
+    dip = _gcm_lcm_dip(arr)
     exceed = 0
     for _ in range(n_boot):
         u = np.sort(rng.random(n))
@@ -566,26 +587,26 @@ def seed_swap_jaccard(win_sets: Sequence[Sequence[int]], K_total: int) -> Dict[s
     }
 
 
-def fit_logistic_kc(K_vals: Sequence[float], grok_rates: Sequence[float]) -> Dict[str, float]:
-    """Fit logistic transition p(K) = 1 / (1 + exp(slope * (K - K_c))) to estimate K_c."""
+def fit_logistic_kc(K_vals: Sequence[float], grok_rates: Sequence[float]) -> Dict[str, Any]:
+    """Fit logistic transition p(K) = 1 / (1 + exp(slope * (K - K_c))) with censoring guards."""
     ks = np.asarray(K_vals, dtype=np.float64)
     ps = np.clip(np.asarray(grok_rates, dtype=np.float64), 0.0, 1.0)
     if ks.size < 2:
-        return {"K_c": float(ks[0]) if ks.size else 0.0, "slope": 0.0, "r2": 0.0}
+        return {"K_c": float(ks[0]) if ks.size else 0.0, "slope": 0.0, "r2": 0.0, "censored": None}
 
     def _model(k: np.ndarray, kc: float, slope: float) -> np.ndarray:
         return 1.0 / (1.0 + np.exp(np.clip(slope * (k - kc), -40.0, 40.0)))
 
-    # Initial guess: midpoint between last >=0.5 and first <0.5
     above = ks[ps >= 0.5]
     below = ks[ps < 0.5]
-    if above.size > 0 and below.size > 0:
-        kc_init = 0.5 * (float(above.max()) + float(below.min()))
-    elif above.size > 0:
-        kc_init = float(ks.max()) * 1.15
-    else:
-        kc_init = float(ks.min()) * 0.5
+    # Guard right-censored grids (all tested K pass >= 0.5): return honest lower bound K_max without extrapolation
+    if below.size == 0:
+        return {"K_c": float(ks.max()), "slope": 0.0, "r2": float("nan"), "censored": "right"}
+    # Guard left-censored grids (all tested K fail < 0.5)
+    if above.size == 0:
+        return {"K_c": float(ks.min()) * 0.5, "slope": 0.0, "r2": float("nan"), "censored": "left"}
 
+    kc_init = 0.5 * (float(above.max()) + float(below.min()))
     slope_init = 4.0 / max(float(ks.max() - ks.min()), 1.0)
     try:
         popt, _ = optimize.curve_fit(
@@ -600,10 +621,16 @@ def fit_logistic_kc(K_vals: Sequence[float], grok_rates: Sequence[float]) -> Dic
     except Exception:
         kc_hat, slope_hat = kc_init, slope_init
 
+    censored: Optional[str] = None
+    if kc_hat > float(ks.max()):
+        kc_hat = float(ks.max())
+        censored = "right_nonmonotonic"
+
     pred = _model(ks, kc_hat, slope_hat)
     ss_res = float(np.sum((ps - pred) ** 2))
-    ss_tot = float(np.sum((ps - ps.mean()) ** 2)) + 1e-12
-    return {"K_c": kc_hat, "slope": slope_hat, "r2": 1.0 - ss_res / ss_tot}
+    ss_tot = float(np.sum((ps - ps.mean()) ** 2))
+    r2 = (1.0 - ss_res / ss_tot) if ss_tot > 1e-12 else float("nan")
+    return {"K_c": kc_hat, "slope": slope_hat, "r2": r2, "censored": censored}
 
 
 def fit_power_law_bootstrap(
@@ -618,11 +645,12 @@ def fit_power_law_bootstrap(
     mask = (xv > 0) & (yv > 0)
     lx, ly = np.log(xv[mask]), np.log(yv[mask])
     if lx.size < 2:
-        return {"nu": float("nan"), "c": float("nan"), "ci_low": float("nan"), "ci_high": float("nan"), "r2": 0.0}
+        return {"nu": float("nan"), "c": float("nan"), "ci_low": float("nan"), "ci_high": float("nan"), "r2": float("nan")}
 
     nu, log_c = np.polyfit(lx, ly, 1)
     pred = nu * lx + log_c
-    r2 = 1.0 - float(np.sum((ly - pred) ** 2) / (np.sum((ly - ly.mean()) ** 2) + 1e-12))
+    ss_tot = float(np.sum((ly - ly.mean()) ** 2))
+    r2 = (1.0 - float(np.sum((ly - pred) ** 2)) / ss_tot) if ss_tot > 1e-10 else float("nan")
 
     rng = np.random.default_rng(seed)
     nus = []
@@ -677,8 +705,18 @@ def fit_critical_slowing_down(K_vals: Sequence[float], t_grok_vals: Sequence[flo
     aic_exp = n * math.log(max(rss_exp / n, 1e-12)) + 2 * 2
     bic_exp = n * math.log(max(rss_exp / n, 1e-12)) + 2 * math.log(n)
 
+    # Finite-sample AICc corrections (mandatory when n / k < 40)
+    aicc_pl = (aic_pl + (2.0 * 3.0 * 4.0) / (n - 3 - 1)) if n > 4 else float("nan")
+    aicc_exp = (aic_exp + (2.0 * 2.0 * 3.0) / (n - 2 - 1)) if n > 3 else float("nan")
+    delta_aicc = (aicc_exp - aicc_pl) if (math.isfinite(aicc_pl) and math.isfinite(aicc_exp)) else float("nan")
+    # Gaussian MLE convention counting variance parameter sigma^2 (k=4 vs k=3)
+    aicc_pl_mle = ((aic_pl + 2.0) + (2.0 * 4.0 * 5.0) / (n - 4 - 1)) if n > 5 else float("nan")
+    aicc_exp_mle = ((aic_exp + 2.0) + (2.0 * 3.0 * 4.0) / (n - 3 - 1)) if n > 4 else float("nan")
+    delta_aicc_mle = (aicc_exp_mle - aicc_pl_mle) if (math.isfinite(aicc_pl_mle) and math.isfinite(aicc_exp_mle)) else float("nan")
+
     r2_pl = 1.0 - rss_pl / (float(np.sum((lt - lt.mean()) ** 2)) + 1e-12)
     return {
+        "n_points": int(n),
         "t0": float(math.exp(log_t0)),
         "K_c_dyn": kc_dyn,
         "gamma": gamma,
@@ -686,6 +724,10 @@ def fit_critical_slowing_down(K_vals: Sequence[float], t_grok_vals: Sequence[flo
         "aic_powerlaw": aic_pl,
         "aic_exp": aic_exp,
         "delta_aic_vs_exp": aic_exp - aic_pl,  # positive favors power-law divergence
+        "aicc_powerlaw": aicc_pl,
+        "aicc_exp": aicc_exp,
+        "delta_aicc_vs_exp": delta_aicc,
+        "delta_aicc_mle_vs_exp": delta_aicc_mle,
         "bic_powerlaw": bic_pl,
         "bic_exp": bic_exp,
     }
@@ -696,12 +738,12 @@ def fit_crowding_frontier(
     Kc_M_vals: Sequence[float],
     Kc0: float,
     Mc0: float,
-) -> Dict[str, float]:
+) -> Dict[str, Any]:
     """Fit (K / Kc0)^beta_K + (M / Mc0)^beta_M = 1 -> K_c(M) = Kc0 * [1 - (M/Mc0)^beta_M]^(1/beta_K)."""
     ms = np.asarray(M_vals, dtype=np.float64)
     ks = np.asarray(Kc_M_vals, dtype=np.float64)
     if ms.size < 2 or Kc0 <= 0 or Mc0 <= 0:
-        return {"beta_K": float("nan"), "beta_M": float("nan"), "r2": 0.0}
+        return {"beta_K": float("nan"), "beta_M": float("nan"), "r2": 0.0, "bound_hit_beta_K": False, "bound_hit_beta_M": False}
 
     u = np.clip(ms / Mc0, 0.0, 0.999)
     y = np.clip(ks / Kc0, 0.0, 1.5)
@@ -725,4 +767,12 @@ def fit_crowding_frontier(
 
     pred = _curve(u, bk, bm)
     r2 = 1.0 - float(np.sum((y - pred) ** 2) / (np.sum((y - y.mean()) ** 2) + 1e-12))
-    return {"beta_K": bk, "beta_M": bm, "r2": r2, "Kc0": float(Kc0), "Mc0": float(Mc0)}
+    return {
+        "beta_K": bk,
+        "beta_M": bm,
+        "r2": r2,
+        "Kc0": float(Kc0),
+        "Mc0": float(Mc0),
+        "bound_hit_beta_K": bool(bk <= 0.151 or bk >= 4.999),
+        "bound_hit_beta_M": bool(bm <= 0.151 or bm >= 4.999),
+    }

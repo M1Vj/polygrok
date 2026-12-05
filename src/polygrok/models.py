@@ -1,14 +1,14 @@
 """Neural architectures for POLYGROK v1.1.
 
-Implements Reviewer C P0-2 mandatory fix:
+Core architectural design:
 - TwoBlockResidualMLP (and BatchedTwoBlockResidualMLP for vectorized GPU bursts):
-  Upgrades TASK-XOR-K from a 1-block scalar-head MLP (whose W_out gradient is strictly
-  rank-1 and collapses PR(W_out) -> 1.001 under weight decay) to a 2-block residual-bottleneck
-  MLP so Layer-1 W_out^(1) drives a full d-dimensional residual stream into Block 2.
-- Includes optional use_layernorm=False ablation isolating LayerNorm's rank-lag effect
+  Two-block residual-bottleneck MLP ensuring Layer-1 W_out^(1) drives a full d-dimensional
+  residual stream into Block 2, eliminating the algebraic rank-1 W_out gradient collapse
+  inherent to 1-block scalar-head MLPs.
+- Optional use_layernorm=False ablation isolating LayerNorm's rank-lag and curvature effects
   (arXiv:2607.06639v1, arXiv:2606.04405v1).
-- Preserves OneBlockScalarMLP strictly as a regression-test contrast proving the P0-2 bug.
-- Includes SparseCircuitMLP (Substrate B) and 1L/2L GroupKTransformer with Layer-1
+- OneBlockScalarMLP retained strictly as a unit-test contrast verifying Proposition 1.
+- SparseCircuitMLP (Substrate B) and 1L/2L GroupKTransformer with Layer-1
   activation-patching mediation hooks (Substrate C).
 """
 
@@ -23,7 +23,7 @@ import torch.nn.functional as F
 
 
 class OneBlockScalarMLP(nn.Module):
-    """Legacy 1-block scalar-head MLP retained solely to unit-test P0-2 rank-1 W_out collapse."""
+    """Legacy 1-block scalar-head MLP retained solely to unit-test Proposition 1 rank-1 W_out collapse."""
 
     def __init__(self, D: int, d: int, use_layernorm: bool = True, expand: int = 4) -> None:
         super().__init__()
@@ -44,7 +44,7 @@ class OneBlockScalarMLP(nn.Module):
 
 
 class TwoBlockResidualMLP(nn.Module):
-    """2-Block Residual-Bottleneck MLP for TASK-XOR-K / TASK-PARITY-K / MEM-M (P0-2 fix).
+    """2-Block Residual-Bottleneck MLP for TASK-XOR-K / TASK-PARITY-K / MEM-M (eliminates rank-1 W_out collapse).
 
     Geometry:
         h0 = W_x x + sqrt(d) * u_k                           in R^d
