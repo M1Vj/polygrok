@@ -1,0 +1,1498 @@
+{
+  "burst_id": "B10_LLM_Crowd_Smol_Pythia",
+  "created_utc": "2026-12-04T16:19:05.623183+00:00",
+  "integrity": {
+    "algorithm": "sha256",
+    "payload_sha256": "e5936d2545ce0fb063fc0ccee123866f96efe20cc318bbcb70f8addc49030d0d"
+  },
+  "metadata": {
+    "elapsed_sec": 2135.81,
+    "gpu": "Tesla T4"
+  },
+  "payload": {
+    "models": {
+      "EleutherAI/pythia-70m": {
+        "base_wikitext_ppl": 87.88222686598922,
+        "runs": [
+          {
+            "K": 1,
+            "M_squad": 0,
+            "alg_train_acc": 1.0,
+            "alg_val_acc": 1.0,
+            "elapsed_sec": 12.02,
+            "lora_spectra": {
+              "mean_frobenius": 0.20931877723584572,
+              "mean_pr_over_r": 0.3980048981805642,
+              "mean_reff_over_r": 0.7108719398578008,
+              "mean_welch_iso_error": 0.8596454411745071,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 196608,
+            "mem_squad_acc": 1.0,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 4,
+            "steps": 350,
+            "wikitext_ppl_after": 106.754,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 4,
+            "M_squad": 0,
+            "alg_train_acc": 0.4844,
+            "alg_val_acc": 0.5208,
+            "elapsed_sec": 12.09,
+            "lora_spectra": {
+              "mean_frobenius": 0.2215894926339388,
+              "mean_pr_over_r": 0.39520332341392833,
+              "mean_reff_over_r": 0.7099953057865301,
+              "mean_welch_iso_error": 0.8618512079119682,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 196608,
+            "mem_squad_acc": 1.0,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 4,
+            "steps": 350,
+            "wikitext_ppl_after": 102.942,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 8,
+            "M_squad": 0,
+            "alg_train_acc": 0.5156,
+            "alg_val_acc": 0.5469,
+            "elapsed_sec": 12.14,
+            "lora_spectra": {
+              "mean_frobenius": 0.22174720404048762,
+              "mean_pr_over_r": 0.36774371936917305,
+              "mean_reff_over_r": 0.6707327254116535,
+              "mean_welch_iso_error": 0.8881536771853765,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 196608,
+            "mem_squad_acc": 1.0,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 4,
+            "steps": 350,
+            "wikitext_ppl_after": 115.747,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 16,
+            "M_squad": 0,
+            "alg_train_acc": 0.4531,
+            "alg_val_acc": 0.5312,
+            "elapsed_sec": 12.39,
+            "lora_spectra": {
+              "mean_frobenius": 0.19333856273442507,
+              "mean_pr_over_r": 0.4143497298161189,
+              "mean_reff_over_r": 0.7189683665831884,
+              "mean_welch_iso_error": 0.8444259837269783,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 196608,
+            "mem_squad_acc": 1.0,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 4,
+            "steps": 350,
+            "wikitext_ppl_after": 105.981,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 1,
+            "M_squad": 128,
+            "alg_train_acc": 1.0,
+            "alg_val_acc": 1.0,
+            "elapsed_sec": 23.16,
+            "lora_spectra": {
+              "mean_frobenius": 0.4262465698023637,
+              "mean_pr_over_r": 0.43600377067923546,
+              "mean_reff_over_r": 0.7736804907520612,
+              "mean_welch_iso_error": 0.8235838388403257,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 196608,
+            "mem_squad_acc": 0.6979,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 4,
+            "steps": 350,
+            "wikitext_ppl_after": 2528.29,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 4,
+            "M_squad": 128,
+            "alg_train_acc": 0.5312,
+            "alg_val_acc": 0.526,
+            "elapsed_sec": 24.06,
+            "lora_spectra": {
+              "mean_frobenius": 0.43274612973133725,
+              "mean_pr_over_r": 0.4516257494688034,
+              "mean_reff_over_r": 0.7829796175161997,
+              "mean_welch_iso_error": 0.80899478495121,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 196608,
+            "mem_squad_acc": 0.6667,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 4,
+            "steps": 350,
+            "wikitext_ppl_after": 2635.5,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 8,
+            "M_squad": 128,
+            "alg_train_acc": 0.4766,
+            "alg_val_acc": 0.5156,
+            "elapsed_sec": 24.05,
+            "lora_spectra": {
+              "mean_frobenius": 0.4247225324312846,
+              "mean_pr_over_r": 0.46098149940371513,
+              "mean_reff_over_r": 0.7900675758719444,
+              "mean_welch_iso_error": 0.7978706173598766,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 196608,
+            "mem_squad_acc": 0.7396,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 4,
+            "steps": 350,
+            "wikitext_ppl_after": 1445.314,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 16,
+            "M_squad": 128,
+            "alg_train_acc": 0.5,
+            "alg_val_acc": 0.5,
+            "elapsed_sec": 24.13,
+            "lora_spectra": {
+              "mean_frobenius": 0.43326851166784763,
+              "mean_pr_over_r": 0.4570050078133742,
+              "mean_reff_over_r": 0.7906685496369997,
+              "mean_welch_iso_error": 0.8040925587217013,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 196608,
+            "mem_squad_acc": 0.7812,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 4,
+            "steps": 350,
+            "wikitext_ppl_after": 1218.275,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 1,
+            "M_squad": 384,
+            "alg_train_acc": 0.6719,
+            "alg_val_acc": 0.6719,
+            "elapsed_sec": 23.54,
+            "lora_spectra": {
+              "mean_frobenius": 0.3893689351777236,
+              "mean_pr_over_r": 0.47287065411607426,
+              "mean_reff_over_r": 0.7904207048316797,
+              "mean_welch_iso_error": 0.7871150175730387,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 196608,
+            "mem_squad_acc": 0.0417,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 4,
+            "steps": 350,
+            "wikitext_ppl_after": 394.47,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 4,
+            "M_squad": 384,
+            "alg_train_acc": 0.5391,
+            "alg_val_acc": 0.5104,
+            "elapsed_sec": 24.04,
+            "lora_spectra": {
+              "mean_frobenius": 0.4267054256051779,
+              "mean_pr_over_r": 0.46968068306644756,
+              "mean_reff_over_r": 0.7938887799779574,
+              "mean_welch_iso_error": 0.7899548845986525,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 196608,
+            "mem_squad_acc": 0.0417,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 4,
+            "steps": 350,
+            "wikitext_ppl_after": 292.264,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 8,
+            "M_squad": 384,
+            "alg_train_acc": 0.5078,
+            "alg_val_acc": 0.4948,
+            "elapsed_sec": 24.08,
+            "lora_spectra": {
+              "mean_frobenius": 0.40927720939119655,
+              "mean_pr_over_r": 0.45726145679752034,
+              "mean_reff_over_r": 0.7811411706109842,
+              "mean_welch_iso_error": 0.8028971428672472,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 196608,
+            "mem_squad_acc": 0.0208,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 4,
+            "steps": 350,
+            "wikitext_ppl_after": 322.88,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 16,
+            "M_squad": 384,
+            "alg_train_acc": 0.5,
+            "alg_val_acc": 0.5156,
+            "elapsed_sec": 23.77,
+            "lora_spectra": {
+              "mean_frobenius": 0.42701043374836445,
+              "mean_pr_over_r": 0.48395997906724614,
+              "mean_reff_over_r": 0.7857219204306602,
+              "mean_welch_iso_error": 0.7754172421991825,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 196608,
+            "mem_squad_acc": 0.0417,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 4,
+            "steps": 350,
+            "wikitext_ppl_after": 685.604,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 1,
+            "M_squad": 768,
+            "alg_train_acc": 1.0,
+            "alg_val_acc": 0.9688,
+            "elapsed_sec": 24.15,
+            "lora_spectra": {
+              "mean_frobenius": 0.362668139860034,
+              "mean_pr_over_r": 0.4755810623367627,
+              "mean_reff_over_r": 0.7936966593066851,
+              "mean_welch_iso_error": 0.7857710942626,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 196608,
+            "mem_squad_acc": 0.0104,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 4,
+            "steps": 350,
+            "wikitext_ppl_after": 272.95,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 4,
+            "M_squad": 768,
+            "alg_train_acc": 0.4531,
+            "alg_val_acc": 0.5208,
+            "elapsed_sec": 24.98,
+            "lora_spectra": {
+              "mean_frobenius": 0.38440103518466157,
+              "mean_pr_over_r": 0.4586450457572937,
+              "mean_reff_over_r": 0.7961660325527191,
+              "mean_welch_iso_error": 0.8018304879466692,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 196608,
+            "mem_squad_acc": 0.0104,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 4,
+            "steps": 350,
+            "wikitext_ppl_after": 266.252,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 8,
+            "M_squad": 768,
+            "alg_train_acc": 0.5156,
+            "alg_val_acc": 0.5104,
+            "elapsed_sec": 25.26,
+            "lora_spectra": {
+              "mean_frobenius": 0.39046945609152317,
+              "mean_pr_over_r": 0.4629526448746522,
+              "mean_reff_over_r": 0.7967731629808744,
+              "mean_welch_iso_error": 0.7975247402985891,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 196608,
+            "mem_squad_acc": 0.0,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 4,
+            "steps": 350,
+            "wikitext_ppl_after": 286.924,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 16,
+            "M_squad": 768,
+            "alg_train_acc": 0.4844,
+            "alg_val_acc": 0.526,
+            "elapsed_sec": 25.09,
+            "lora_spectra": {
+              "mean_frobenius": 0.39072666006783646,
+              "mean_pr_over_r": 0.5067655506233374,
+              "mean_reff_over_r": 0.8035577336947123,
+              "mean_welch_iso_error": 0.7557345554232597,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 196608,
+            "mem_squad_acc": 0.0,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 4,
+            "steps": 350,
+            "wikitext_ppl_after": 261.775,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 1,
+            "M_squad": 0,
+            "alg_train_acc": 1.0,
+            "alg_val_acc": 1.0,
+            "elapsed_sec": 11.77,
+            "lora_spectra": {
+              "mean_frobenius": 0.25735138977567357,
+              "mean_pr_over_r": 0.23364515726764998,
+              "mean_reff_over_r": 0.6009552416702112,
+              "mean_welch_iso_error": 1.0196808303395908,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 393216,
+            "mem_squad_acc": 1.0,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 8,
+            "steps": 350,
+            "wikitext_ppl_after": 129.432,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 4,
+            "M_squad": 0,
+            "alg_train_acc": 0.6406,
+            "alg_val_acc": 0.5521,
+            "elapsed_sec": 12.08,
+            "lora_spectra": {
+              "mean_frobenius": 0.2582251727581024,
+              "mean_pr_over_r": 0.2367086037993431,
+              "mean_reff_over_r": 0.5868202671408653,
+              "mean_welch_iso_error": 1.01691073179245,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 393216,
+            "mem_squad_acc": 1.0,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 8,
+            "steps": 350,
+            "wikitext_ppl_after": 129.508,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 8,
+            "M_squad": 0,
+            "alg_train_acc": 0.5078,
+            "alg_val_acc": 0.5469,
+            "elapsed_sec": 12.13,
+            "lora_spectra": {
+              "mean_frobenius": 0.2596807572990656,
+              "mean_pr_over_r": 0.23612231326599917,
+              "mean_reff_over_r": 0.6118920830388864,
+              "mean_welch_iso_error": 1.0172221635778744,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 393216,
+            "mem_squad_acc": 1.0,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 8,
+            "steps": 350,
+            "wikitext_ppl_after": 131.123,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 16,
+            "M_squad": 0,
+            "alg_train_acc": 0.5156,
+            "alg_val_acc": 0.526,
+            "elapsed_sec": 12.11,
+            "lora_spectra": {
+              "mean_frobenius": 0.24425438853601614,
+              "mean_pr_over_r": 0.2501556786398093,
+              "mean_reff_over_r": 0.6250648957987627,
+              "mean_welch_iso_error": 1.002603568136692,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 393216,
+            "mem_squad_acc": 1.0,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 8,
+            "steps": 350,
+            "wikitext_ppl_after": 114.302,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 1,
+            "M_squad": 128,
+            "alg_train_acc": 1.0,
+            "alg_val_acc": 1.0,
+            "elapsed_sec": 22.98,
+            "lora_spectra": {
+              "mean_frobenius": 0.5260779199500879,
+              "mean_pr_over_r": 0.3432512140522401,
+              "mean_reff_over_r": 0.760398369282484,
+              "mean_welch_iso_error": 0.9146706958611807,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 393216,
+            "mem_squad_acc": 0.9583,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 8,
+            "steps": 350,
+            "wikitext_ppl_after": 5857.706,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 4,
+            "M_squad": 128,
+            "alg_train_acc": 0.7109,
+            "alg_val_acc": 0.5729,
+            "elapsed_sec": 23.81,
+            "lora_spectra": {
+              "mean_frobenius": 0.49502050938705605,
+              "mean_pr_over_r": 0.32988594596584636,
+              "mean_reff_over_r": 0.7562955369551977,
+              "mean_welch_iso_error": 0.9264055217305819,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 393216,
+            "mem_squad_acc": 0.9792,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 8,
+            "steps": 350,
+            "wikitext_ppl_after": 1688.693,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 8,
+            "M_squad": 128,
+            "alg_train_acc": 0.5,
+            "alg_val_acc": 0.5052,
+            "elapsed_sec": 23.95,
+            "lora_spectra": {
+              "mean_frobenius": 0.49965224973857403,
+              "mean_pr_over_r": 0.3528157789260149,
+              "mean_reff_over_r": 0.7585124845306078,
+              "mean_welch_iso_error": 0.9061530977487564,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 393216,
+            "mem_squad_acc": 1.0,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 8,
+            "steps": 350,
+            "wikitext_ppl_after": 2212.349,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 16,
+            "M_squad": 128,
+            "alg_train_acc": 0.5469,
+            "alg_val_acc": 0.6198,
+            "elapsed_sec": 24.1,
+            "lora_spectra": {
+              "mean_frobenius": 0.49787007955213386,
+              "mean_pr_over_r": 0.344926081597805,
+              "mean_reff_over_r": 0.7600039976338545,
+              "mean_welch_iso_error": 0.9126778766512871,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 393216,
+            "mem_squad_acc": 0.9792,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 8,
+            "steps": 350,
+            "wikitext_ppl_after": 1237.872,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 1,
+            "M_squad": 384,
+            "alg_train_acc": 1.0,
+            "alg_val_acc": 0.9844,
+            "elapsed_sec": 23.8,
+            "lora_spectra": {
+              "mean_frobenius": 0.4815201411644618,
+              "mean_pr_over_r": 0.3538334301362435,
+              "mean_reff_over_r": 0.7657957275708517,
+              "mean_welch_iso_error": 0.9042708426713943,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 393216,
+            "mem_squad_acc": 0.0417,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 8,
+            "steps": 350,
+            "wikitext_ppl_after": 493.383,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 4,
+            "M_squad": 384,
+            "alg_train_acc": 0.5078,
+            "alg_val_acc": 0.5104,
+            "elapsed_sec": 24.67,
+            "lora_spectra": {
+              "mean_frobenius": 0.5135926995426416,
+              "mean_pr_over_r": 0.34959579072892666,
+              "mean_reff_over_r": 0.7621501622100672,
+              "mean_welch_iso_error": 0.9078479210535685,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 393216,
+            "mem_squad_acc": 0.1458,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 8,
+            "steps": 350,
+            "wikitext_ppl_after": 791.198,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 8,
+            "M_squad": 384,
+            "alg_train_acc": 0.4922,
+            "alg_val_acc": 0.5104,
+            "elapsed_sec": 24.37,
+            "lora_spectra": {
+              "mean_frobenius": 0.5117075238376856,
+              "mean_pr_over_r": 0.33178542492290336,
+              "mean_reff_over_r": 0.7653617771963278,
+              "mean_welch_iso_error": 0.9246866529186567,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 393216,
+            "mem_squad_acc": 0.1354,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 8,
+            "steps": 350,
+            "wikitext_ppl_after": 974.568,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 16,
+            "M_squad": 384,
+            "alg_train_acc": 0.4844,
+            "alg_val_acc": 0.5,
+            "elapsed_sec": 24.86,
+            "lora_spectra": {
+              "mean_frobenius": 0.5266261032472054,
+              "mean_pr_over_r": 0.3222384148587783,
+              "mean_reff_over_r": 0.7564571077624956,
+              "mean_welch_iso_error": 0.9334328149755796,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 393216,
+            "mem_squad_acc": 0.1771,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 8,
+            "steps": 350,
+            "wikitext_ppl_after": 993.877,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 1,
+            "M_squad": 768,
+            "alg_train_acc": 0.8984,
+            "alg_val_acc": 0.8594,
+            "elapsed_sec": 24.45,
+            "lora_spectra": {
+              "mean_frobenius": 0.4520148417601983,
+              "mean_pr_over_r": 0.3413737664620082,
+              "mean_reff_over_r": 0.7621250078082085,
+              "mean_welch_iso_error": 0.9155632530649503,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 393216,
+            "mem_squad_acc": 0.0,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 8,
+            "steps": 350,
+            "wikitext_ppl_after": 307.263,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 4,
+            "M_squad": 768,
+            "alg_train_acc": 0.625,
+            "alg_val_acc": 0.5833,
+            "elapsed_sec": 25.18,
+            "lora_spectra": {
+              "mean_frobenius": 0.4988324008882046,
+              "mean_pr_over_r": 0.31500823982059956,
+              "mean_reff_over_r": 0.743100181221962,
+              "mean_welch_iso_error": 0.9404507701595625,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 393216,
+            "mem_squad_acc": 0.0104,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 8,
+            "steps": 350,
+            "wikitext_ppl_after": 384.823,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 8,
+            "M_squad": 768,
+            "alg_train_acc": 0.5,
+            "alg_val_acc": 0.5156,
+            "elapsed_sec": 25.16,
+            "lora_spectra": {
+              "mean_frobenius": 0.4602084817985694,
+              "mean_pr_over_r": 0.3211566985895236,
+              "mean_reff_over_r": 0.7537421931823095,
+              "mean_welch_iso_error": 0.9352302849292755,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 393216,
+            "mem_squad_acc": 0.0104,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 8,
+            "steps": 350,
+            "wikitext_ppl_after": 338.3,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 16,
+            "M_squad": 768,
+            "alg_train_acc": 0.5156,
+            "alg_val_acc": 0.5469,
+            "elapsed_sec": 25.44,
+            "lora_spectra": {
+              "mean_frobenius": 0.46878560570379096,
+              "mean_pr_over_r": 0.3591936913629373,
+              "mean_reff_over_r": 0.7792150552074114,
+              "mean_welch_iso_error": 0.8989439308643341,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 393216,
+            "mem_squad_acc": 0.0,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 8,
+            "steps": 350,
+            "wikitext_ppl_after": 360.112,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 1,
+            "M_squad": 0,
+            "alg_train_acc": 1.0,
+            "alg_val_acc": 1.0,
+            "elapsed_sec": 11.93,
+            "lora_spectra": {
+              "mean_frobenius": 0.302874356508255,
+              "mean_pr_over_r": 0.16840102399388948,
+              "mean_reff_over_r": 0.5529653864602248,
+              "mean_welch_iso_error": 1.090250571568807,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 786432,
+            "mem_squad_acc": 1.0,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 16,
+            "steps": 350,
+            "wikitext_ppl_after": 129.786,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 4,
+            "M_squad": 0,
+            "alg_train_acc": 0.75,
+            "alg_val_acc": 0.6146,
+            "elapsed_sec": 12.37,
+            "lora_spectra": {
+              "mean_frobenius": 0.3214541518439849,
+              "mean_pr_over_r": 0.16613855523367724,
+              "mean_reff_over_r": 0.5755074117332697,
+              "mean_welch_iso_error": 1.0925514648358028,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 786432,
+            "mem_squad_acc": 1.0,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 16,
+            "steps": 350,
+            "wikitext_ppl_after": 114.169,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 8,
+            "M_squad": 0,
+            "alg_train_acc": 0.5,
+            "alg_val_acc": 0.5573,
+            "elapsed_sec": 12.35,
+            "lora_spectra": {
+              "mean_frobenius": 0.34175747260451317,
+              "mean_pr_over_r": 0.14374651263157526,
+              "mean_reff_over_r": 0.5289169928679863,
+              "mean_welch_iso_error": 1.1174779012799263,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 786432,
+            "mem_squad_acc": 1.0,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 16,
+            "steps": 350,
+            "wikitext_ppl_after": 128.254,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 16,
+            "M_squad": 0,
+            "alg_train_acc": 0.5078,
+            "alg_val_acc": 0.5156,
+            "elapsed_sec": 12.1,
+            "lora_spectra": {
+              "mean_frobenius": 0.33597084507346153,
+              "mean_pr_over_r": 0.16190699425836405,
+              "mean_reff_over_r": 0.5508481189608574,
+              "mean_welch_iso_error": 1.0976167718569438,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 786432,
+            "mem_squad_acc": 1.0,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 16,
+            "steps": 350,
+            "wikitext_ppl_after": 147.786,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 1,
+            "M_squad": 128,
+            "alg_train_acc": 1.0,
+            "alg_val_acc": 0.9844,
+            "elapsed_sec": 23.6,
+            "lora_spectra": {
+              "mean_frobenius": 0.5804078864554564,
+              "mean_pr_over_r": 0.2715559412414829,
+              "mean_reff_over_r": 0.7437411348025004,
+              "mean_welch_iso_error": 0.9877160539229711,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 786432,
+            "mem_squad_acc": 1.0,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 16,
+            "steps": 350,
+            "wikitext_ppl_after": 9551.37,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 4,
+            "M_squad": 128,
+            "alg_train_acc": 0.5,
+            "alg_val_acc": 0.4948,
+            "elapsed_sec": 24.26,
+            "lora_spectra": {
+              "mean_frobenius": 0.5688898948331674,
+              "mean_pr_over_r": 0.2608569587270419,
+              "mean_reff_over_r": 0.7465868790944418,
+              "mean_welch_iso_error": 0.9982395246624947,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 786432,
+            "mem_squad_acc": 0.9896,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 16,
+            "steps": 350,
+            "wikitext_ppl_after": 2473.132,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 8,
+            "M_squad": 128,
+            "alg_train_acc": 0.5781,
+            "alg_val_acc": 0.599,
+            "elapsed_sec": 24.62,
+            "lora_spectra": {
+              "mean_frobenius": 0.5669886196653048,
+              "mean_pr_over_r": 0.2636509087557594,
+              "mean_reff_over_r": 0.7411015766362349,
+              "mean_welch_iso_error": 0.996256689230601,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 786432,
+            "mem_squad_acc": 0.9896,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 16,
+            "steps": 350,
+            "wikitext_ppl_after": 3151.545,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 16,
+            "M_squad": 128,
+            "alg_train_acc": 0.5,
+            "alg_val_acc": 0.5052,
+            "elapsed_sec": 24.42,
+            "lora_spectra": {
+              "mean_frobenius": 0.5667652276655039,
+              "mean_pr_over_r": 0.25479238387197256,
+              "mean_reff_over_r": 0.7434034384787083,
+              "mean_welch_iso_error": 1.0037644455830257,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 786432,
+            "mem_squad_acc": 0.9896,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 16,
+            "steps": 350,
+            "wikitext_ppl_after": 1239.566,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 1,
+            "M_squad": 384,
+            "alg_train_acc": 1.0,
+            "alg_val_acc": 1.0,
+            "elapsed_sec": 23.56,
+            "lora_spectra": {
+              "mean_frobenius": 0.6190049163997173,
+              "mean_pr_over_r": 0.28447277781864005,
+              "mean_reff_over_r": 0.7643667484323183,
+              "mean_welch_iso_error": 0.9740166986982027,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 786432,
+            "mem_squad_acc": 0.2917,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 16,
+            "steps": 350,
+            "wikitext_ppl_after": 3775.002,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 4,
+            "M_squad": 384,
+            "alg_train_acc": 0.5156,
+            "alg_val_acc": 0.5312,
+            "elapsed_sec": 24.34,
+            "lora_spectra": {
+              "mean_frobenius": 0.6535384642581145,
+              "mean_pr_over_r": 0.2570137505729993,
+              "mean_reff_over_r": 0.7484515657027563,
+              "mean_welch_iso_error": 1.0002892191211383,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 786432,
+            "mem_squad_acc": 0.4271,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 16,
+            "steps": 350,
+            "wikitext_ppl_after": 12294.035,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 8,
+            "M_squad": 384,
+            "alg_train_acc": 0.5,
+            "alg_val_acc": 0.4948,
+            "elapsed_sec": 24.17,
+            "lora_spectra": {
+              "mean_frobenius": 0.645108958085378,
+              "mean_pr_over_r": 0.26351359362403554,
+              "mean_reff_over_r": 0.7553274743258953,
+              "mean_welch_iso_error": 0.9942042902112007,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 786432,
+            "mem_squad_acc": 0.2917,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 16,
+            "steps": 350,
+            "wikitext_ppl_after": 4040.906,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 16,
+            "M_squad": 384,
+            "alg_train_acc": 0.5469,
+            "alg_val_acc": 0.5573,
+            "elapsed_sec": 24.2,
+            "lora_spectra": {
+              "mean_frobenius": 0.6301453697184721,
+              "mean_pr_over_r": 0.24932434502989054,
+              "mean_reff_over_r": 0.7459665661056837,
+              "mean_welch_iso_error": 1.0082087044914563,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 786432,
+            "mem_squad_acc": 0.3438,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 16,
+            "steps": 350,
+            "wikitext_ppl_after": 2529.819,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 1,
+            "M_squad": 768,
+            "alg_train_acc": 1.0,
+            "alg_val_acc": 1.0,
+            "elapsed_sec": 24.46,
+            "lora_spectra": {
+              "mean_frobenius": 0.6070920936763287,
+              "mean_pr_over_r": 0.2625707555562258,
+              "mean_reff_over_r": 0.7556438346703848,
+              "mean_welch_iso_error": 0.9951651146014532,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 786432,
+            "mem_squad_acc": 0.0208,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 16,
+            "steps": 350,
+            "wikitext_ppl_after": 829.911,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 4,
+            "M_squad": 768,
+            "alg_train_acc": 0.7422,
+            "alg_val_acc": 0.5573,
+            "elapsed_sec": 25.21,
+            "lora_spectra": {
+              "mean_frobenius": 0.5941749302049478,
+              "mean_pr_over_r": 0.25215202383697033,
+              "mean_reff_over_r": 0.7600552688042322,
+              "mean_welch_iso_error": 1.0038323278228443,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 786432,
+            "mem_squad_acc": 0.0521,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 16,
+            "steps": 350,
+            "wikitext_ppl_after": 551.271,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 8,
+            "M_squad": 768,
+            "alg_train_acc": 0.5234,
+            "alg_val_acc": 0.5104,
+            "elapsed_sec": 25.25,
+            "lora_spectra": {
+              "mean_frobenius": 0.6029050995906194,
+              "mean_pr_over_r": 0.2601019997770588,
+              "mean_reff_over_r": 0.7509331926703453,
+              "mean_welch_iso_error": 0.9972652072707812,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 786432,
+            "mem_squad_acc": 0.0104,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 16,
+            "steps": 350,
+            "wikitext_ppl_after": 442.715,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 16,
+            "M_squad": 768,
+            "alg_train_acc": 0.5312,
+            "alg_val_acc": 0.5312,
+            "elapsed_sec": 25.29,
+            "lora_spectra": {
+              "mean_frobenius": 0.6050243005156517,
+              "mean_pr_over_r": 0.25562032870948315,
+              "mean_reff_over_r": 0.7512365554769834,
+              "mean_welch_iso_error": 1.001971758902073,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 786432,
+            "mem_squad_acc": 0.0521,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 16,
+            "steps": 350,
+            "wikitext_ppl_after": 530.965,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 1,
+            "M_squad": 0,
+            "alg_train_acc": 1.0,
+            "alg_val_acc": 1.0,
+            "elapsed_sec": 11.83,
+            "lora_spectra": {
+              "mean_frobenius": 0.2638772999246915,
+              "mean_pr_over_r": 0.0933691297347347,
+              "mean_reff_over_r": 0.47552606277167797,
+              "mean_welch_iso_error": 1.1819904496272404,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 1572864,
+            "mem_squad_acc": 1.0,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 32,
+            "steps": 350,
+            "wikitext_ppl_after": 131.117,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 4,
+            "M_squad": 0,
+            "alg_train_acc": 0.6797,
+            "alg_val_acc": 0.5677,
+            "elapsed_sec": 12.33,
+            "lora_spectra": {
+              "mean_frobenius": 0.4405272485067447,
+              "mean_pr_over_r": 0.07946126737321417,
+              "mean_reff_over_r": 0.4548184971014659,
+              "mean_welch_iso_error": 1.2008829712867737,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 1572864,
+            "mem_squad_acc": 1.0,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 32,
+            "steps": 350,
+            "wikitext_ppl_after": 195.816,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 8,
+            "M_squad": 0,
+            "alg_train_acc": 0.4922,
+            "alg_val_acc": 0.4948,
+            "elapsed_sec": 12.25,
+            "lora_spectra": {
+              "mean_frobenius": 0.41085918558140594,
+              "mean_pr_over_r": 0.08051118239139517,
+              "mean_reff_over_r": 0.4499127560605605,
+              "mean_welch_iso_error": 1.2002923140923183,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 1572864,
+            "mem_squad_acc": 1.0,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 32,
+            "steps": 350,
+            "wikitext_ppl_after": 403.793,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 16,
+            "M_squad": 0,
+            "alg_train_acc": 0.5,
+            "alg_val_acc": 0.5,
+            "elapsed_sec": 12.2,
+            "lora_spectra": {
+              "mean_frobenius": 0.3744281083345413,
+              "mean_pr_over_r": 0.08405622327700257,
+              "mean_reff_over_r": 0.4589969652394454,
+              "mean_welch_iso_error": 1.1953391929467518,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 1572864,
+            "mem_squad_acc": 1.0,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 32,
+            "steps": 350,
+            "wikitext_ppl_after": 188.631,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 1,
+            "M_squad": 128,
+            "alg_train_acc": 1.0,
+            "alg_val_acc": 1.0,
+            "elapsed_sec": 23.59,
+            "lora_spectra": {
+              "mean_frobenius": 0.6823010916511217,
+              "mean_pr_over_r": 0.2007387188884119,
+              "mean_reff_over_r": 0.7367435942093531,
+              "mean_welch_iso_error": 1.0605925892790158,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 1572864,
+            "mem_squad_acc": 0.9896,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 32,
+            "steps": 350,
+            "wikitext_ppl_after": 8701.765,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 4,
+            "M_squad": 128,
+            "alg_train_acc": 0.5703,
+            "alg_val_acc": 0.5104,
+            "elapsed_sec": 24.27,
+            "lora_spectra": {
+              "mean_frobenius": 0.6541575193405151,
+              "mean_pr_over_r": 0.1991704433845977,
+              "mean_reff_over_r": 0.7404739980896314,
+              "mean_welch_iso_error": 1.0610040227572124,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 1572864,
+            "mem_squad_acc": 0.9896,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 32,
+            "steps": 350,
+            "wikitext_ppl_after": 2641.648,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 8,
+            "M_squad": 128,
+            "alg_train_acc": 0.5,
+            "alg_val_acc": 0.526,
+            "elapsed_sec": 24.12,
+            "lora_spectra": {
+              "mean_frobenius": 0.6589032697180907,
+              "mean_pr_over_r": 0.20520792482420802,
+              "mean_reff_over_r": 0.7448079362511635,
+              "mean_welch_iso_error": 1.0548635149995487,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 1572864,
+            "mem_squad_acc": 1.0,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 32,
+            "steps": 350,
+            "wikitext_ppl_after": 3798.007,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 16,
+            "M_squad": 128,
+            "alg_train_acc": 0.4922,
+            "alg_val_acc": 0.5104,
+            "elapsed_sec": 24.18,
+            "lora_spectra": {
+              "mean_frobenius": 0.6503678212563196,
+              "mean_pr_over_r": 0.20390521455556154,
+              "mean_reff_over_r": 0.7328982253869375,
+              "mean_welch_iso_error": 1.0570566207170486,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 1572864,
+            "mem_squad_acc": 1.0,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 32,
+            "steps": 350,
+            "wikitext_ppl_after": 5390.228,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 1,
+            "M_squad": 384,
+            "alg_train_acc": 1.0,
+            "alg_val_acc": 1.0,
+            "elapsed_sec": 23.45,
+            "lora_spectra": {
+              "mean_frobenius": 0.7676698230206966,
+              "mean_pr_over_r": 0.21642053375641504,
+              "mean_reff_over_r": 0.7593036219477654,
+              "mean_welch_iso_error": 1.0423536623517673,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 1572864,
+            "mem_squad_acc": 0.5417,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 32,
+            "steps": 350,
+            "wikitext_ppl_after": 4560.043,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 4,
+            "M_squad": 384,
+            "alg_train_acc": 0.5703,
+            "alg_val_acc": 0.5573,
+            "elapsed_sec": 24.14,
+            "lora_spectra": {
+              "mean_frobenius": 0.7588712684810162,
+              "mean_pr_over_r": 0.21629522275179625,
+              "mean_reff_over_r": 0.7616241301099459,
+              "mean_welch_iso_error": 1.0429047296444576,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 1572864,
+            "mem_squad_acc": 0.7188,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 32,
+            "steps": 350,
+            "wikitext_ppl_after": 11351.559,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 8,
+            "M_squad": 384,
+            "alg_train_acc": 0.5469,
+            "alg_val_acc": 0.4896,
+            "elapsed_sec": 24.22,
+            "lora_spectra": {
+              "mean_frobenius": 0.7737153259416422,
+              "mean_pr_over_r": 0.2079281210899353,
+              "mean_reff_over_r": 0.7556106473008791,
+              "mean_welch_iso_error": 1.0512132843335469,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 1572864,
+            "mem_squad_acc": 0.7292,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 32,
+            "steps": 350,
+            "wikitext_ppl_after": 16172.134,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 16,
+            "M_squad": 384,
+            "alg_train_acc": 0.5312,
+            "alg_val_acc": 0.5208,
+            "elapsed_sec": 24.13,
+            "lora_spectra": {
+              "mean_frobenius": 0.7651752034823099,
+              "mean_pr_over_r": 0.20980002948393425,
+              "mean_reff_over_r": 0.7535114785035452,
+              "mean_welch_iso_error": 1.0504782622059186,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 1572864,
+            "mem_squad_acc": 0.8125,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 32,
+            "steps": 350,
+            "wikitext_ppl_after": 8689.697,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 1,
+            "M_squad": 768,
+            "alg_train_acc": 1.0,
+            "alg_val_acc": 1.0,
+            "elapsed_sec": 24.45,
+            "lora_spectra": {
+              "mean_frobenius": 0.7322261221706867,
+              "mean_pr_over_r": 0.220826239635547,
+              "mean_reff_over_r": 0.7642939065893491,
+              "mean_welch_iso_error": 1.0352918058633804,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 1572864,
+            "mem_squad_acc": 0.1667,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 32,
+            "steps": 350,
+            "wikitext_ppl_after": 1794.336,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 4,
+            "M_squad": 768,
+            "alg_train_acc": 0.625,
+            "alg_val_acc": 0.5208,
+            "elapsed_sec": 25.01,
+            "lora_spectra": {
+              "mean_frobenius": 0.7724472073217233,
+              "mean_pr_over_r": 0.2173887069026629,
+              "mean_reff_over_r": 0.7623714009920756,
+              "mean_welch_iso_error": 1.0408926904201508,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 1572864,
+            "mem_squad_acc": 0.1979,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 32,
+            "steps": 350,
+            "wikitext_ppl_after": 1193.318,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 8,
+            "M_squad": 768,
+            "alg_train_acc": 0.5,
+            "alg_val_acc": 0.526,
+            "elapsed_sec": 25.08,
+            "lora_spectra": {
+              "mean_frobenius": 0.7744489175577959,
+              "mean_pr_over_r": 0.20652175943056741,
+              "mean_reff_over_r": 0.751762809852759,
+              "mean_welch_iso_error": 1.0524590114752452,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 1572864,
+            "mem_squad_acc": 0.2396,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 32,
+            "steps": 350,
+            "wikitext_ppl_after": 2063.212,
+            "wikitext_ppl_base": 87.882
+          },
+          {
+            "K": 16,
+            "M_squad": 768,
+            "alg_train_acc": 0.4688,
+            "alg_val_acc": 0.5,
+            "elapsed_sec": 24.97,
+            "lora_spectra": {
+              "mean_frobenius": 0.7488110127548376,
+              "mean_pr_over_r": 0.22177601202080646,
+              "mean_reff_over_r": 0.7611104846000671,
+              "mean_welch_iso_error": 1.0363085021575291,
+              "n_adapters": 24.0
+            },
+            "lora_trainable_params": 1572864,
+            "mem_squad_acc": 0.2604,
+            "model_id": "EleutherAI/pythia-70m",
+            "r_lora": 32,
+            "steps": 350,
+            "wikitext_ppl_after": 1960.915,
+            "wikitext_ppl_base": 87.882
+          }
+        ]
+      },
+      "HuggingFaceTB/SmolLM2-135M": {
+        "base_wikitext_ppl": 31.732062790968463,
+        "runs": [
+          {
+            "K": 1,
+            "M_squad": 0,
+            "alg_train_acc": 1.0,
+            "alg_val_acc": 1.0,
+            "elapsed_sec": 86.15,
+            "lora_spectra": {
+              "mean_frobenius": 0.2596233082669122,
+              "mean_pr_over_r": 0.35165429824874517,
+              "mean_reff_over_r": 0.6804471292666027,
+              "mean_welch_iso_error": 0.903203672170639,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 1221120,
+            "mem_squad_acc": 1.0,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 4,
+            "steps": 350,
+            "wikitext_ppl_after": 31.97,
+            "wikitext_ppl_base": 31.732
+          },
+          {
+            "K": 4,
+            "M_squad": 0,
+            "alg_train_acc": 0.9766,
+            "alg_val_acc": 0.7031,
+            "elapsed_sec": 87.79,
+            "lora_spectra": {
+              "mean_frobenius": 0.25981378502079416,
+              "mean_pr_over_r": 0.3539446839264461,
+              "mean_reff_over_r": 0.6802067907083602,
+              "mean_welch_iso_error": 0.9008248658407302,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 1221120,
+            "mem_squad_acc": 1.0,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 4,
+            "steps": 350,
+            "wikitext_ppl_after": 32.078,
+            "wikitext_ppl_base": 31.732
+          },
+          {
+            "K": 8,
+            "M_squad": 0,
+            "alg_train_acc": 0.625,
+            "alg_val_acc": 0.5885,
+            "elapsed_sec": 88.12,
+            "lora_spectra": {
+              "mean_frobenius": 0.23056206380327543,
+              "mean_pr_over_r": 0.3730647263072786,
+              "mean_reff_over_r": 0.7079499707335517,
+              "mean_welch_iso_error": 0.8829754666203544,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 1221120,
+            "mem_squad_acc": 1.0,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 4,
+            "steps": 350,
+            "wikitext_ppl_after": 32.039,
+            "wikitext_ppl_base": 31.732
+          },
+          {
+            "K": 16,
+            "M_squad": 0,
+            "alg_train_acc": 0.5703,
+            "alg_val_acc": 0.5312,
+            "elapsed_sec": 87.4,
+            "lora_spectra": {
+              "mean_frobenius": 0.22993714539777665,
+              "mean_pr_over_r": 0.3714589947745914,
+              "mean_reff_over_r": 0.6998028171913965,
+              "mean_welch_iso_error": 0.8846070333605721,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 1221120,
+            "mem_squad_acc": 1.0,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 4,
+            "steps": 350,
+            "wikitext_ppl_after": 31.984,
+            "wikitext_ppl_base": 31.732
+          },
+          {
+            "K": 1,
+            "M_squad": 128,
+            "alg_train_acc": 1.0,
+            "alg_val_acc": 1.0,
+            "elapsed_sec": 174.65,
+            "lora_spectra": {
+              "mean_frobenius": 0.7002143988297099,
+              "mean_pr_over_r": 0.34411223559152515,
+              "mean_reff_over_r": 0.6618526495638348,
+              "mean_welch_iso_error": 0.9102717178208487,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 1221120,
+            "mem_squad_acc": 1.0,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 4,
+            "steps": 350,
+            "wikitext_ppl_after": 43.172,
+            "wikitext_ppl_base": 31.732
+          },
+          {
+            "K": 4,
+            "M_squad": 128,
+            "alg_train_acc": 0.9531,
+            "alg_val_acc": 0.651,
+            "elapsed_sec": 174.95,
+            "lora_spectra": {
+              "mean_frobenius": 0.6896293581951232,
+              "mean_pr_over_r": 0.3499176422754923,
+              "mean_reff_over_r": 0.6688327770857584,
+              "mean_welch_iso_error": 0.9049160398188092,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 1221120,
+            "mem_squad_acc": 0.9792,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 4,
+            "steps": 350,
+            "wikitext_ppl_after": 42.002,
+            "wikitext_ppl_base": 31.732
+          }
+        ]
+      }
+    },
+    "scope_note": "Fixed-r_LoRA crowding frontier K_c(r_LoRA, M) and LoRA Delta W Welch flattening (P_LoRA scales linearly as r_LoRA^1, NOT quadratically)."
+  },
+  "schema_version": "polygrok-manifest-v1.1"
+}

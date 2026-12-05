@@ -1,0 +1,443 @@
+{
+  "burst_id": "B10b_LLM_Crowd_Smol_Pythia160M",
+  "created_utc": "2026-12-04T21:50:18.785964+00:00",
+  "integrity": {
+    "algorithm": "sha256",
+    "payload_sha256": "2a03602683c07d4f459342e35c93a540d39925f41748e278fccc725cddf8bf6f"
+  },
+  "metadata": {
+    "elapsed_sec": 2195.22,
+    "gpu": "Tesla T4"
+  },
+  "payload": {
+    "models": {
+      "HuggingFaceTB/SmolLM2-135M": {
+        "base_wikitext_ppl": 27.63388637810593,
+        "runs": [
+          {
+            "K": 1,
+            "M_squad": 0,
+            "alg_val_acc": 1.0,
+            "elapsed_sec": 63.85,
+            "lora_spectra": {
+              "mean_frobenius": 0.2753568688318843,
+              "mean_pr_over_r": 0.3478644280206589,
+              "mean_reff_over_r": 0.6784079577241625,
+              "mean_welch_iso_error": 0.9066300670305888,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 1221120,
+            "mem_squad_acc": 1.0,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 4,
+            "steps": 240,
+            "wikitext_ppl_after": 27.716,
+            "wikitext_ppl_base": 27.634
+          },
+          {
+            "K": 2,
+            "M_squad": 0,
+            "alg_val_acc": 0.8854,
+            "elapsed_sec": 62.61,
+            "lora_spectra": {
+              "mean_frobenius": 0.31183760719639914,
+              "mean_pr_over_r": 0.35070741644927433,
+              "mean_reff_over_r": 0.6769347423598879,
+              "mean_welch_iso_error": 0.9039381789309638,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 1221120,
+            "mem_squad_acc": 1.0,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 4,
+            "steps": 240,
+            "wikitext_ppl_after": 27.761,
+            "wikitext_ppl_base": 27.634
+          },
+          {
+            "K": 4,
+            "M_squad": 0,
+            "alg_val_acc": 0.6188,
+            "elapsed_sec": 62.42,
+            "lora_spectra": {
+              "mean_frobenius": 0.25798661084402175,
+              "mean_pr_over_r": 0.3752365367753165,
+              "mean_reff_over_r": 0.7017567152068729,
+              "mean_welch_iso_error": 0.8809647015162877,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 1221120,
+            "mem_squad_acc": 1.0,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 4,
+            "steps": 240,
+            "wikitext_ppl_after": 27.814,
+            "wikitext_ppl_base": 27.634
+          },
+          {
+            "K": 8,
+            "M_squad": 0,
+            "alg_val_acc": 0.5,
+            "elapsed_sec": 62.64,
+            "lora_spectra": {
+              "mean_frobenius": 0.2386453974814642,
+              "mean_pr_over_r": 0.3775668672152928,
+              "mean_reff_over_r": 0.7064824781247547,
+              "mean_welch_iso_error": 0.8787908361071632,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 1221120,
+            "mem_squad_acc": 1.0,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 4,
+            "steps": 240,
+            "wikitext_ppl_after": 27.758,
+            "wikitext_ppl_base": 27.634
+          },
+          {
+            "K": 1,
+            "M_squad": 128,
+            "alg_val_acc": 1.0,
+            "elapsed_sec": 124.47,
+            "lora_spectra": {
+              "mean_frobenius": 0.6876768475487118,
+              "mean_pr_over_r": 0.34422567387421926,
+              "mean_reff_over_r": 0.6687499341510591,
+              "mean_welch_iso_error": 0.9102010738281977,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 1221120,
+            "mem_squad_acc": 0.8854,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 4,
+            "steps": 240,
+            "wikitext_ppl_after": 36.079,
+            "wikitext_ppl_base": 27.634
+          },
+          {
+            "K": 2,
+            "M_squad": 128,
+            "alg_val_acc": 0.8854,
+            "elapsed_sec": 124.82,
+            "lora_spectra": {
+              "mean_frobenius": 0.691095284479005,
+              "mean_pr_over_r": 0.35744360103493644,
+              "mean_reff_over_r": 0.6763681516760871,
+              "mean_welch_iso_error": 0.8974929346924736,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 1221120,
+            "mem_squad_acc": 0.8646,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 4,
+            "steps": 240,
+            "wikitext_ppl_after": 35.661,
+            "wikitext_ppl_base": 27.634
+          },
+          {
+            "K": 4,
+            "M_squad": 128,
+            "alg_val_acc": 0.6625,
+            "elapsed_sec": 125.22,
+            "lora_spectra": {
+              "mean_frobenius": 0.6924328689064299,
+              "mean_pr_over_r": 0.34647214029516493,
+              "mean_reff_over_r": 0.6705407477560498,
+              "mean_welch_iso_error": 0.9079379884969621,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 1221120,
+            "mem_squad_acc": 0.8854,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 4,
+            "steps": 240,
+            "wikitext_ppl_after": 36.15,
+            "wikitext_ppl_base": 27.634
+          },
+          {
+            "K": 8,
+            "M_squad": 128,
+            "alg_val_acc": 0.5437,
+            "elapsed_sec": 124.66,
+            "lora_spectra": {
+              "mean_frobenius": 0.6904576039740018,
+              "mean_pr_over_r": 0.3443200730142139,
+              "mean_reff_over_r": 0.6693526028167633,
+              "mean_welch_iso_error": 0.9100744088490804,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 1221120,
+            "mem_squad_acc": 0.8646,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 4,
+            "steps": 240,
+            "wikitext_ppl_after": 35.242,
+            "wikitext_ppl_base": 27.634
+          },
+          {
+            "K": 1,
+            "M_squad": 384,
+            "alg_val_acc": 0.9792,
+            "elapsed_sec": 125.32,
+            "lora_spectra": {
+              "mean_frobenius": 0.6018113170351301,
+              "mean_pr_over_r": 0.3587076402845837,
+              "mean_reff_over_r": 0.6830207035655067,
+              "mean_welch_iso_error": 0.8963931429953802,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 1221120,
+            "mem_squad_acc": 0.1042,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 4,
+            "steps": 240,
+            "wikitext_ppl_after": 35.632,
+            "wikitext_ppl_base": 27.634
+          },
+          {
+            "K": 2,
+            "M_squad": 384,
+            "alg_val_acc": 0.8229,
+            "elapsed_sec": 125.47,
+            "lora_spectra": {
+              "mean_frobenius": 0.6031035994489987,
+              "mean_pr_over_r": 0.3588850097996848,
+              "mean_reff_over_r": 0.6859133428051358,
+              "mean_welch_iso_error": 0.8958707844927197,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 1221120,
+            "mem_squad_acc": 0.0833,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 4,
+            "steps": 240,
+            "wikitext_ppl_after": 33.77,
+            "wikitext_ppl_base": 27.634
+          },
+          {
+            "K": 4,
+            "M_squad": 384,
+            "alg_val_acc": 0.575,
+            "elapsed_sec": 126.0,
+            "lora_spectra": {
+              "mean_frobenius": 0.5992279545182273,
+              "mean_pr_over_r": 0.36370778041226526,
+              "mean_reff_over_r": 0.6946022194056284,
+              "mean_welch_iso_error": 0.8918800975595201,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 1221120,
+            "mem_squad_acc": 0.0938,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 4,
+            "steps": 240,
+            "wikitext_ppl_after": 32.721,
+            "wikitext_ppl_base": 27.634
+          },
+          {
+            "K": 8,
+            "M_squad": 384,
+            "alg_val_acc": 0.525,
+            "elapsed_sec": 125.34,
+            "lora_spectra": {
+              "mean_frobenius": 0.5999440405340422,
+              "mean_pr_over_r": 0.36621089847314925,
+              "mean_reff_over_r": 0.6941530589546476,
+              "mean_welch_iso_error": 0.8892329789343334,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 1221120,
+            "mem_squad_acc": 0.1042,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 4,
+            "steps": 240,
+            "wikitext_ppl_after": 33.467,
+            "wikitext_ppl_base": 27.634
+          },
+          {
+            "K": 1,
+            "M_squad": 0,
+            "alg_val_acc": 1.0,
+            "elapsed_sec": 63.57,
+            "lora_spectra": {
+              "mean_frobenius": 0.29318638649724776,
+              "mean_pr_over_r": 0.20691472802843366,
+              "mean_reff_over_r": 0.5998259689126696,
+              "mean_welch_iso_error": 1.0473544498284657,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 2442240,
+            "mem_squad_acc": 1.0,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 8,
+            "steps": 240,
+            "wikitext_ppl_after": 27.902,
+            "wikitext_ppl_base": 27.634
+          },
+          {
+            "K": 2,
+            "M_squad": 0,
+            "alg_val_acc": 0.9688,
+            "elapsed_sec": 63.25,
+            "lora_spectra": {
+              "mean_frobenius": 0.3382694209970179,
+              "mean_pr_over_r": 0.20174648910760878,
+              "mean_reff_over_r": 0.5895033412036441,
+              "mean_welch_iso_error": 1.0526605603240786,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 2442240,
+            "mem_squad_acc": 1.0,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 8,
+            "steps": 240,
+            "wikitext_ppl_after": 28.225,
+            "wikitext_ppl_base": 27.634
+          },
+          {
+            "K": 4,
+            "M_squad": 0,
+            "alg_val_acc": 0.525,
+            "elapsed_sec": 63.44,
+            "lora_spectra": {
+              "mean_frobenius": 0.2803523722149077,
+              "mean_pr_over_r": 0.2103397887377512,
+              "mean_reff_over_r": 0.6085594392958141,
+              "mean_welch_iso_error": 1.043658699308123,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 2442240,
+            "mem_squad_acc": 1.0,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 8,
+            "steps": 240,
+            "wikitext_ppl_after": 28.042,
+            "wikitext_ppl_base": 27.634
+          },
+          {
+            "K": 8,
+            "M_squad": 0,
+            "alg_val_acc": 0.525,
+            "elapsed_sec": 63.53,
+            "lora_spectra": {
+              "mean_frobenius": 0.2674613013863564,
+              "mean_pr_over_r": 0.21788387703044074,
+              "mean_reff_over_r": 0.6128694860708146,
+              "mean_welch_iso_error": 1.0363690978004818,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 2442240,
+            "mem_squad_acc": 1.0,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 8,
+            "steps": 240,
+            "wikitext_ppl_after": 27.991,
+            "wikitext_ppl_base": 27.634
+          },
+          {
+            "K": 1,
+            "M_squad": 128,
+            "alg_val_acc": 1.0,
+            "elapsed_sec": 124.41,
+            "lora_spectra": {
+              "mean_frobenius": 0.7300658081968625,
+              "mean_pr_over_r": 0.2017699700026285,
+              "mean_reff_over_r": 0.5999782907111304,
+              "mean_welch_iso_error": 1.0530989556085495,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 2442240,
+            "mem_squad_acc": 1.0,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 8,
+            "steps": 240,
+            "wikitext_ppl_after": 39.983,
+            "wikitext_ppl_base": 27.634
+          },
+          {
+            "K": 2,
+            "M_squad": 128,
+            "alg_val_acc": 0.9792,
+            "elapsed_sec": 124.49,
+            "lora_spectra": {
+              "mean_frobenius": 0.742501832260972,
+              "mean_pr_over_r": 0.20391385434638887,
+              "mean_reff_over_r": 0.5999266929569699,
+              "mean_welch_iso_error": 1.0508857077076321,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 2442240,
+            "mem_squad_acc": 1.0,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 8,
+            "steps": 240,
+            "wikitext_ppl_after": 40.251,
+            "wikitext_ppl_base": 27.634
+          },
+          {
+            "K": 4,
+            "M_squad": 128,
+            "alg_val_acc": 0.6875,
+            "elapsed_sec": 124.51,
+            "lora_spectra": {
+              "mean_frobenius": 0.7468174747767903,
+              "mean_pr_over_r": 0.20250562124309085,
+              "mean_reff_over_r": 0.606443022617272,
+              "mean_welch_iso_error": 1.0519035577774047,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 2442240,
+            "mem_squad_acc": 0.9792,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 8,
+            "steps": 240,
+            "wikitext_ppl_after": 38.73,
+            "wikitext_ppl_base": 27.634
+          },
+          {
+            "K": 8,
+            "M_squad": 128,
+            "alg_val_acc": 0.55,
+            "elapsed_sec": 125.05,
+            "lora_spectra": {
+              "mean_frobenius": 0.7413607833640916,
+              "mean_pr_over_r": 0.20147458627110437,
+              "mean_reff_over_r": 0.6048972085827873,
+              "mean_welch_iso_error": 1.0528519897233872,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 2442240,
+            "mem_squad_acc": 1.0,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 8,
+            "steps": 240,
+            "wikitext_ppl_after": 38.652,
+            "wikitext_ppl_base": 27.634
+          },
+          {
+            "K": 1,
+            "M_squad": 384,
+            "alg_val_acc": 1.0,
+            "elapsed_sec": 124.63,
+            "lora_spectra": {
+              "mean_frobenius": 0.807375120407059,
+              "mean_pr_over_r": 0.19686353696244105,
+              "mean_reff_over_r": 0.591871729635057,
+              "mean_welch_iso_error": 1.0577271027224404,
+              "n_adapters": 210.0
+            },
+            "lora_trainable_params": 2442240,
+            "mem_squad_acc": 0.4688,
+            "model_id": "HuggingFaceTB/SmolLM2-135M",
+            "r_lora": 8,
+            "steps": 240,
+            "wikitext_ppl_after": 40.566,
+            "wikitext_ppl_base": 27.634
+          }
+        ]
+      }
+    },
+    "scope_note": "Fixed-r_LoRA crowding frontier K_c(r_LoRA, M) and LoRA Delta W Welch flattening (P_LoRA scales linearly as r_LoRA^1)."
+  },
+  "schema_version": "polygrok-manifest-v1.1"
+}

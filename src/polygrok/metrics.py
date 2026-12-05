@@ -288,25 +288,24 @@ def compute_dds(
     G = (J @ J.T) / float(n)
     eigvals = torch.linalg.eigvalsh(G).clamp_min(0.0)
     trace = float(eigvals.sum().item())
-    scale = max(trace / max(n, 1), 1e-12)
-    norm_eigs = eigvals / scale
 
+    # True unnormalized Fisher-Gram active-volume DDS(alpha) = sum_i lambda_i / (lambda_i + alpha)
+    # per Shirodkar & Narayanan (arXiv:2606.21158v1): as directions die (lambda_i -> 0), DDS drops.
     out: Dict[str, float] = {
         "fisher_trace": trace,
-        "dds_eff_dim_1e-2": float((norm_eigs / (norm_eigs + 1e-2)).sum().item()),
-        "dds_eff_dim_1e-1": float((norm_eigs / (norm_eigs + 1e-1)).sum().item()),
+        "dds_eff_dim_1e-2": float((eigvals / (eigvals + 1e-2)).sum().item()),
+        "dds_eff_dim_1e-1": float((eigvals / (eigvals + 1e-1)).sum().item()),
     }
-    # Log-det slope across alpha_grid (active-volume dimensionality estimator)
     log_alphas = np.log(np.array(alpha_grid, dtype=np.float64))
     log_dets = []
     for a in alpha_grid:
-        ld = float(torch.log(norm_eigs + a).sum().item())
+        ld = float(torch.log(eigvals + a).sum().item())
         log_dets.append(ld)
-        out[f"dds_deff_{a:g}"] = float((norm_eigs / (norm_eigs + a)).sum().item())
-    # Derivative d log det(G + a I) / d log a = sum a/(lambda+a) = n - d_eff; so active slope = n - slope
+        out[f"dds_deff_{a:g}"] = float((eigvals / (eigvals + a)).sum().item())
+    # Derivative d log det(G + a I) / d log a = sum a/(lambda+a) = n - d_eff; active_dim = n - slope
     slope_dead = float(np.polyfit(log_alphas, np.array(log_dets), 1)[0])
-    out["dds_active_dim"] = float(n - slope_dead)
-    out["dds_dead_fraction"] = float(slope_dead / max(n, 1))
+    out["dds_active_dim"] = float(max(0.0, n - slope_dead))
+    out["dds_dead_fraction"] = float(np.clip(slope_dead / max(n, 1), 0.0, 1.0))
     return out
 
 

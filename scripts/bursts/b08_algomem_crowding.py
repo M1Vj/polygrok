@@ -25,22 +25,19 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
 
 WD = float(os.environ.get("POLYGROK_WD", "0.3"))
-N_TR = int(os.environ.get("POLYGROK_NTR", "1536"))
+N_TR = int(os.environ.get("POLYGROK_NTR", "640"))
+LR = float(os.environ.get("POLYGROK_LR", "1.5e-3"))
 print(f"[B08] Starting Coupled Algorithm-Memory Crowding Grid on {gpu_name} (ratio=0.5, wd={WD})", flush=True)
 
 # 3 widths x (6 K x 6 M) x 3 seeds; M counts individual random 1-bit KV associations
 grids = {
     64: {
-        "K": [1, 8, 16, 28, 44, 64],
-        "M": [0, 2048, 6144, 12288, 24576, 40960],
+        "K": [1, 8, 16, 28, 40, 56],
+        "M": [0, 8192, 24576, 49152, 81920, 114688],
     },
     128: {
-        "K": [1, 16, 36, 64, 104, 160],
-        "M": [0, 8192, 24576, 49152, 98304, 163840],
-    },
-    192: {
-        "K": [1, 24, 56, 104, 168, 256],
-        "M": [0, 16384, 49152, 98304, 196608, 327680],
+        "K": [1, 16, 36, 64, 96, 128],
+        "M": [0, 32768, 98304, 196608, 327680, 458752],
     },
 }
 
@@ -64,7 +61,7 @@ for d_val, g in grids.items():
             steps=35_000,
             batch_size=1024,
             alg_mem_batch_ratio=0.5,
-            lr=3e-3,
+            lr=LR,
             weight_decay=WD,
             use_layernorm=True,
             eval_every=2500,

@@ -59,7 +59,7 @@ def _eval_batched_xor_k(
     per_task_vals: List[List[float]] = []
     amp_ctx = (
         torch.amp.autocast("cuda", dtype=torch.bfloat16)
-        if (use_bf16 and device.type == "cuda" and torch.cuda.is_bf16_supported())
+        if (use_bf16 and device.type == "cuda" and torch.cuda.get_device_capability(0)[0] >= 8)
         else torch.no_grad()
     )
     with torch.no_grad():
@@ -241,7 +241,7 @@ def train_batched_xor_k(
 
     t0 = time.monotonic()
     last_per_task = _record_eval(0)
-    use_amp = use_bf16 and dev.type == "cuda" and torch.cuda.is_bf16_supported()
+    use_amp = use_bf16 and dev.type == "cuda" and torch.cuda.get_device_capability(0)[0] >= 8
 
     # Pre-allocate batch buffers on GPU for zero allocation overhead
     x_buf = torch.empty((M, batch_size, D), device=dev, dtype=torch.float32)
@@ -250,6 +250,7 @@ def train_batched_xor_k(
     pool_sizes = [fx.shape[0] for fx in flat_x]
 
     actual_steps = 0
+    early_eval_steps = {100, 200, 400, 600, 800}
     for step in range(1, steps + 1):
         for m in range(M):
             idx = torch.randint(0, pool_sizes[m], (batch_size,), device=dev)
@@ -270,7 +271,7 @@ def train_batched_xor_k(
         opt.step()
         actual_steps = step
 
-        if step % eval_every == 0 or step == steps:
+        if step in early_eval_steps or step % eval_every == 0 or step == steps:
             last_per_task = _record_eval(step)
             # Early exit if EVERY model in batch has grokked AND finished post-grok equilibrium window
             if all(
@@ -371,7 +372,7 @@ def train_batched_mem_m(
     for m, ds in enumerate(datasets):
         u_buf[m] = ds.u_mem.unsqueeze(0).expand(batch_size, d)
 
-    use_amp = use_bf16 and dev.type == "cuda" and torch.cuda.is_bf16_supported()
+    use_amp = use_bf16 and dev.type == "cuda" and torch.cuda.get_device_capability(0)[0] >= 8
     best_accs = [0.0] * M_models
     final_accs = [0.0] * M_models
     t0 = time.monotonic()
@@ -508,7 +509,7 @@ def train_joint_crowding_batch(
     x_buf = torch.empty((M_models, batch_size, D), device=dev)
     u_buf = torch.empty((M_models, batch_size, d), device=dev)
     y_buf = torch.empty((M_models, batch_size), device=dev)
-    use_amp = use_bf16 and dev.type == "cuda" and torch.cuda.is_bf16_supported()
+    use_amp = use_bf16 and dev.type == "cuda" and torch.cuda.get_device_capability(0)[0] >= 8
     t0 = time.monotonic()
 
     best_alg_val = [0.0] * M_models
@@ -715,7 +716,7 @@ def train_group_k(
     va_u = ds.codes.unsqueeze(1).expand(K, n_va, d).reshape(-1, d)
 
     pool = flat_a.shape[0]
-    use_amp = dev.type == "cuda" and torch.cuda.is_bf16_supported()
+    use_amp = dev.type == "cuda" and torch.cuda.get_device_capability(0)[0] >= 8
     t0 = time.monotonic()
     t_mem: Optional[int] = None
     t_grok: Optional[int] = None

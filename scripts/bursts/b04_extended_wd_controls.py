@@ -25,16 +25,16 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
 
 WD = float(os.environ.get("POLYGROK_WD", "0.5"))
-N_TR = int(os.environ.get("POLYGROK_NTR", "1536"))
-LR = float(os.environ.get("POLYGROK_LR", "3e-3"))
+N_TR = int(os.environ.get("POLYGROK_NTR", "640"))
+LR = float(os.environ.get("POLYGROK_LR", "1.5e-3"))
 print(f"[B04] Starting Extended-Horizon + Controls on {gpu_name} (D=96, n_tr={N_TR}, wd={WD})", flush=True)
 
 # 1. Extended 160k-step Critical Slowing Down (Law 2: t_grok = t0 * (1 - K / Kc_dyn)^(-gamma))
 csd_runs = []
 csd_fits = {}
 csd_grids = {
-    32: [1, 2, 4, 8, 12, 16, 20, 24, 28, 32],
-    64: [1, 4, 8, 16, 24, 32, 40, 48, 56, 64],
+    32: [1, 4, 8, 12, 16, 20, 22, 24, 26, 28],
+    64: [1, 4, 12, 20, 28, 34, 40, 44, 48, 56],
 }
 for d_val, k_list in csd_grids.items():
     if time.monotonic() >= DEADLINE - 900:
@@ -181,7 +181,7 @@ if time.monotonic() < DEADLINE - 60:
                 idx = torch.randint(0, pool, (1024,), device=device)
                 xb[m], ub[m], yb[m] = fx[idx], fu[idx], fy[idx]
             opt.zero_grad(set_to_none=True)
-            if torch.cuda.is_available() and torch.cuda.is_bf16_supported():
+            if torch.cuda.is_available() and torch.cuda.get_device_capability(0)[0] >= 8:
                 with torch.amp.autocast("cuda", dtype=torch.bfloat16):
                     loss = F.binary_cross_entropy_with_logits(bm(xb, ub), yb, reduction="mean") * 5
             else:

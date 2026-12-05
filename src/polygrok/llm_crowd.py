@@ -98,46 +98,57 @@ def lora_trainable_param_count(modules: Sequence[LoRALinear]) -> int:
 
 def build_textual_algo_examples(
     K: int,
-    n_tr_per_task: int = 96,
-    n_val_per_task: int = 32,
-    p: int = 19,
+    n_tr_per_task: int = 160,
+    n_val_per_task: int = 64,
+    p: int = 8,
     seed: int = 0,
 ) -> Tuple[List[Tuple[str, str, int]], List[Tuple[str, str, int]]]:
-    """Generate K distinct compact textual modular-arithmetic algorithmic tasks with 6-bit tags.
+    """Generate K distinct compact textual degree-2 parity (XOR) algorithmic tasks with 6-bit tags.
 
-    Task k has a distinct affine-permuted modular addition rule:
-      f_k(a, b) = ((w_k * a + v_k * b + c_k) mod p)
-    identified by a 6-bit binary prefix tag `T=<b5..b0>` (up to 64 distinct tags).
-    Returns (train_pairs, val_pairs) of (prompt, answer_str, task_id).
+    Direct textual analogue of TASK-XOR-K:
+      Input:  `T=<6-bit tag> X=<b0 b1 ... b_{p-1}> =>`
+      Target: ` <x_{i_k} XOR x_{j_k}>` in {0, 1}
+    Uses distinct bit-pairs (i_k, j_k) on p=8 bits (up to C(8,2)=28 strictly L^2-orthogonal parities;
+    raises p automatically if K > 28) with strictly disjoint train/val bitstrings (chance = 0.50).
     """
+    n_bits = max(int(p), 8)
+    while n_bits * (n_bits - 1) // 2 < K:
+        n_bits += 1
+    all_pairs = [(i, j) for i in range(n_bits) for j in range(i + 1, n_bits)]
     rng = np.random.default_rng(seed + 1111)
-    # Build K distinct (w_k, v_k, c_k) triples with w_k, v_k in 1..p-1
-    rules = []
-    seen = set()
-    while len(rules) < K:
-        w = int(rng.integers(1, p))
-        v = int(rng.integers(1, p))
-        c = int(rng.integers(0, p))
-        if (w, v, c) not in seen:
-            seen.add((w, v, c))
-            rules.append((w, v, c))
+    pair_order = rng.permutation(len(all_pairs))
+    chosen_pairs = [all_pairs[int(idx)] for idx in pair_order[:K]]
 
-    grid = [(a, b) for a in range(p) for b in range(p)]
+    # Pre-enumerate all 2^n_bits bitstrings if n_bits <= 10, else sample unique bitstrings
+    n_total_needed = n_tr_per_task + n_val_per_task
+    if n_bits <= 10 and (1 << n_bits) >= n_total_needed:
+        universe = [tuple((v >> b) & 1 for b in range(n_bits)) for v in range(1 << n_bits)]
+    else:
+        seen_u = set()
+        universe = []
+        while len(universe) < n_total_needed:
+            row = tuple(int(x) for x in rng.integers(0, 2, size=n_bits))
+            if row not in seen_u:
+                seen_u.add(row)
+                universe.append(row)
+
     train_out: List[Tuple[str, str, int]] = []
     val_out: List[Tuple[str, str, int]] = []
-    for k, (w, v, c) in enumerate(rules):
+    for k, (i_bit, j_bit) in enumerate(chosen_pairs):
         tag = format(k, "06b")
-        order = rng.permutation(len(grid))
+        order = rng.permutation(len(universe))
         tr_idx = order[:n_tr_per_task]
         va_idx = order[n_tr_per_task : n_tr_per_task + n_val_per_task]
         for idx in tr_idx:
-            a, b = grid[int(idx)]
-            ans = (w * a + v * b + c) % p
-            train_out.append((f"T={tag} A={a} B={b} =>", f" {ans}", k))
+            bits = universe[int(idx)]
+            x_str = " ".join(str(b) for b in bits)
+            ans = bits[i_bit] ^ bits[j_bit]
+            train_out.append((f"T={tag} X={x_str} =>", f" {ans}", k))
         for idx in va_idx:
-            a, b = grid[int(idx)]
-            ans = (w * a + v * b + c) % p
-            val_out.append((f"T={tag} A={a} B={b} =>", f" {ans}", k))
+            bits = universe[int(idx)]
+            x_str = " ".join(str(b) for b in bits)
+            ans = bits[i_bit] ^ bits[j_bit]
+            val_out.append((f"T={tag} X={x_str} =>", f" {ans}", k))
     return train_out, val_out
 
 

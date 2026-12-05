@@ -46,7 +46,11 @@ DEADLINE = T_START + 2200.0
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
-AMP_DTYPE = torch.bfloat16 if (torch.cuda.is_available() and torch.cuda.is_bf16_supported()) else torch.float16
+AMP_DTYPE = (
+    torch.bfloat16
+    if (torch.cuda.is_available() and torch.cuda.get_device_capability(0)[0] >= 8)
+    else torch.float16
+)
 USE_SCALER = AMP_DTYPE == torch.float16
 print(f"[B10] Starting LLM-CROWD (SmolLM2-135M, pythia-70m, pythia-160m) on {gpu_name} (dtype={AMP_DTYPE})", flush=True)
 
@@ -154,9 +158,11 @@ def run_llm_grid(model_id: str, ranks: list[int], k_vals: list[int], m_vals: lis
                 # Fresh clean base copy + LoRA rank r
                 model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=AMP_DTYPE).to(device)
                 lora_mods = inject_lora(model, r=r)
+                for m_l in lora_mods:
+                    m_l.scaling = 1.0
                 n_lora_params = lora_trainable_param_count(lora_mods)
 
-                tr_algo, va_algo = build_textual_algo_examples(K=K, n_tr_per_task=80, n_val_per_task=24, p=17, seed=42)
+                tr_algo, va_algo = build_textual_algo_examples(K=K, n_tr_per_task=160, n_val_per_task=64, p=8, seed=42)
                 alg_inp, alg_attn, alg_lab = encode_qa_batch(tok, [(p, a) for p, a, _ in tr_algo])
                 alg_inp, alg_attn, alg_lab = alg_inp.to(device), alg_attn.to(device), alg_lab.to(device)
 
@@ -165,7 +171,7 @@ def run_llm_grid(model_id: str, ranks: list[int], k_vals: list[int], m_vals: lis
                     mem_inp, mem_attn, mem_lab = encode_qa_batch(tok, mem_sub, max_len=64)
                     mem_inp, mem_attn, mem_lab = mem_inp.to(device), mem_attn.to(device), mem_lab.to(device)
 
-                opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=4e-4, weight_decay=0.05)
+                opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=2e-4, weight_decay=0.05)
                 scaler = torch.amp.GradScaler("cuda", enabled=USE_SCALER)
                 t0 = time.monotonic()
                 bs = 32
@@ -224,9 +230,9 @@ def run_llm_grid(model_id: str, ranks: list[int], k_vals: list[int], m_vals: lis
 
 all_models_data = {}
 model_specs = [
-    ("EleutherAI/pythia-70m", [4, 8, 16, 32], [1, 4, 8, 16], [0, 128, 384, 768], 420),
-    ("HuggingFaceTB/SmolLM2-135M", [4, 8, 16, 32], [1, 4, 8, 16], [0, 128, 384, 768], 420),
-    ("EleutherAI/pythia-160m", [4, 8, 16, 32], [1, 4, 8, 16], [0, 128, 384, 768], 420),
+    ("EleutherAI/pythia-70m", [4, 8, 16, 32], [1, 4, 8, 16], [0, 128, 384, 768], 350),
+    ("HuggingFaceTB/SmolLM2-135M", [4, 8, 16, 32], [1, 4, 8, 16], [0, 128, 384, 768], 350),
+    ("EleutherAI/pythia-160m", [4, 8, 16, 32], [1, 4, 8, 16], [0, 128, 384, 768], 350),
 ]
 
 for mid, ranks, ks, ms, st in model_specs:

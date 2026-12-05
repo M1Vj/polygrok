@@ -25,16 +25,16 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
 
 WD = float(os.environ.get("POLYGROK_WD", "0.5"))
-N_TR = int(os.environ.get("POLYGROK_NTR", "1536"))
-LR = float(os.environ.get("POLYGROK_LR", "3e-3"))
+N_TR = int(os.environ.get("POLYGROK_NTR", "640"))
+LR = float(os.environ.get("POLYGROK_LR", "1.5e-3"))
 print(f"[B03a] Starting TASK-XOR-K Main Grid (d=32..128) on {gpu_name} (D=96, n_tr={N_TR}, wd={WD})", flush=True)
 
 width_k_grids = {
-    32: [1, 2, 4, 8, 12, 18, 24, 36, 48],
-    48: [1, 4, 8, 16, 24, 36, 48, 64, 80],
-    64: [1, 4, 8, 16, 28, 40, 56, 76, 96],
-    96: [1, 4, 12, 24, 48, 72, 96, 128, 160],
-    128: [1, 4, 16, 36, 64, 96, 128, 176, 224],
+    32: [1, 4, 8, 16, 20, 24, 28, 36, 48],
+    48: [1, 4, 12, 20, 28, 36, 44, 56, 72],
+    64: [1, 4, 12, 24, 36, 48, 56, 72, 96],
+    96: [1, 4, 16, 32, 48, 64, 80, 104, 128],
+    128: [1, 4, 16, 36, 64, 88, 112, 144, 176],
 }
 
 xor_runs = []
@@ -55,7 +55,7 @@ for d_val, k_list in width_k_grids.items():
             degree=2,
             n_tr=N_TR,
             n_val=512,
-            steps=55_000,
+            steps=40_000,
             batch_size=1024,
             lr=LR,
             weight_decay=WD,

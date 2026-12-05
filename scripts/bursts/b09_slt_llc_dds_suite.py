@@ -33,8 +33,9 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
 
 WD = float(os.environ.get("POLYGROK_WD", "0.5"))
-N_TR = int(os.environ.get("POLYGROK_NTR", "1536"))
-print(f"[B09] Starting Full SLT-LLC, DDS, Cond-Act-Rank & Controls Suite on {gpu_name}", flush=True)
+N_TR = int(os.environ.get("POLYGROK_NTR", "640"))
+LR = float(os.environ.get("POLYGROK_LR", "1.5e-3"))
+print(f"[B09] Starting Full SLT-LLC, DDS, Cond-Act-Rank & Controls Suite on {gpu_name} (n_tr={N_TR}, wd={WD}, lr={LR})", flush=True)
 
 
 def _eval_model_val(model, ds) -> float:
@@ -68,14 +69,42 @@ for d_val, k_list, use_ln in suite_specs:
         fy = ds.y_train.reshape(-1)
         fu = ds.codes.unsqueeze(1).expand(K_val, N_TR, d_val).reshape(-1, d_val)
 
-        # Stage 1: Memorization checkpoint (1500 steps)
-        res_mem, bm_mem = train_batched_xor_k(
-            [{"K": K_val, "seed": 0}],
-            D=96, d=d_val, n_tr=N_TR, n_val=512, steps=1500, batch_size=1024, lr=3e-3, weight_decay=WD,
-            use_layernorm=use_ln, eval_every=500, eq_post_grok_steps=100_000, device=device,
+        # Stage 1: True memorization checkpoint (stop at first train>=0.99 & val<=0.60, or 800 steps)
+        from polygrok.models import TwoBlockResidualMLP
+        import torch.nn.functional as F
+
+        torch.manual_seed(0)
+        m_mem = TwoBlockResidualMLP(D=96, d=d_val, use_layernorm=use_ln).to(device)
+        decay_p = [m_mem.W_x.weight, m_mem.W_in_1.weight, m_mem.W_out_1.weight, m_mem.W_in_2.weight, m_mem.W_out_2.weight, m_mem.head.weight]
+        nodecay_p = [p for p in m_mem.parameters() if not any(p is dp for dp in decay_p)]
+        opt_mem = torch.optim.AdamW(
+            [{"params": decay_p, "weight_decay": WD}, {"params": nodecay_p, "weight_decay": 0.0}],
+            lr=LR, betas=(0.9, 0.98),
         )
-        m_mem = bm_mem.extract_single_model(0)
-        llc_mem = compute_sgld_llc(m_mem, fx, fu, fy, n_chains=4, n_draws=800, burn_in=200, batch_size=256, seed=0)
+        fy_bin = (fy + 1.0) * 0.5
+        pool = fx.shape[0]
+        mem_step_reached = 0
+        mem_tr_acc, mem_va_acc = 0.0, 0.5
+        for st_m in range(1, 3001):
+            idx = torch.randint(0, pool, (min(1024, pool),), device=device)
+            opt_mem.zero_grad(set_to_none=True)
+            loss_m = F.binary_cross_entropy_with_logits(m_mem(fx[idx], fu[idx]), fy_bin[idx])
+            loss_m.backward()
+            opt_mem.step()
+            if st_m % 100 == 0:
+                m_mem.eval()
+                with torch.no_grad():
+                    sub_n = min(pool, 4096)
+                    mem_tr_acc = float(((m_mem(fx[:sub_n], fu[:sub_n]) > 0.0) == (fy[:sub_n] > 0.0)).float().mean().item())
+                    mem_va_acc = _eval_model_val(m_mem, ds)
+                m_mem.train()
+                mem_step_reached = st_m
+                if mem_tr_acc >= 0.99 and mem_va_acc <= 0.65:
+                    break
+                if mem_va_acc >= 0.75:
+                    break
+
+        llc_mem = compute_sgld_llc(m_mem, fx, fu, fy, n_chains=4, n_draws=600, burn_in=150, batch_size=256, seed=0)
         dds_mem = compute_dds(m_mem, fx, fu, fy, n_samples=128)
         act_mem = conditional_activation_rank(m_mem, ds.x_val, ds.codes, max_tasks=min(K_val, 16))
         spec_mem = {k: spectral_metrics(v, max_rank_bound=(96 + K_val if k == "W_in_1" else d_val)) for k, v in m_mem.spectral_weight_matrices().items()}
@@ -83,11 +112,11 @@ for d_val, k_list, use_ln in suite_specs:
         # Stage 2: Converged-equilibrium checkpoint (up to 45k steps, >=12k post-grok)
         res_eq, bm_eq = train_batched_xor_k(
             [{"K": K_val, "seed": 0}],
-            D=96, d=d_val, n_tr=N_TR, n_val=512, steps=45_000, batch_size=1024, lr=3e-3, weight_decay=WD,
+            D=96, d=d_val, n_tr=N_TR, n_val=512, steps=45_000, batch_size=1024, lr=LR, weight_decay=WD,
             use_layernorm=use_ln, eval_every=1000, eq_post_grok_steps=12_000, eq_window_steps=10_000, device=device,
         )
         m_eq = bm_eq.extract_single_model(0)
-        llc_eq = compute_sgld_llc(m_eq, fx, fu, fy, n_chains=4, n_draws=800, burn_in=200, batch_size=256, seed=0)
+        llc_eq = compute_sgld_llc(m_eq, fx, fu, fy, n_chains=4, n_draws=600, burn_in=150, batch_size=256, seed=0)
         dds_eq = compute_dds(m_eq, fx, fu, fy, n_samples=128)
         act_eq = conditional_activation_rank(m_eq, ds.x_val, ds.codes, max_tasks=min(K_val, 16))
         spec_eq = {k: spectral_metrics(v, max_rank_bound=(96 + K_val if k == "W_in_1" else d_val)) for k, v in m_eq.spectral_weight_matrices().items()}

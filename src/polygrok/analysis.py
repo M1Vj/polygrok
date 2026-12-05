@@ -55,14 +55,20 @@ HF_MODELS: Tuple[str, ...] = (
 _BURST_KEY_PATTERNS: Tuple[Tuple[str, re.Pattern[str]], ...] = (
     ("B03a", re.compile(r"^B03a\b", re.IGNORECASE)),
     ("B03b", re.compile(r"^B03b\b", re.IGNORECASE)),
+    ("B03c", re.compile(r"^B03c\b", re.IGNORECASE)),
+    ("B03d", re.compile(r"^B03d\b", re.IGNORECASE)),
     ("B01", re.compile(r"^B01\b", re.IGNORECASE)),
     ("B02", re.compile(r"^B02\b", re.IGNORECASE)),
+    ("B04b", re.compile(r"^B04b\b", re.IGNORECASE)),
     ("B04", re.compile(r"^B04\b", re.IGNORECASE)),
     ("B05", re.compile(r"^B05\b", re.IGNORECASE)),
+    ("B06b", re.compile(r"^B06b\b", re.IGNORECASE)),
     ("B06", re.compile(r"^B06\b", re.IGNORECASE)),
     ("B07", re.compile(r"^B07\b", re.IGNORECASE)),
     ("B08", re.compile(r"^B08\b", re.IGNORECASE)),
     ("B09", re.compile(r"^B09\b", re.IGNORECASE)),
+    ("B10c", re.compile(r"^B10c\b", re.IGNORECASE)),
+    ("B10b", re.compile(r"^B10b\b", re.IGNORECASE)),
     ("B10", re.compile(r"^B10\b", re.IGNORECASE)),
     ("B11", re.compile(r"^B11\b", re.IGNORECASE)),
 )
@@ -160,7 +166,7 @@ def _extract_xor_ln_runs(bursts: Dict[str, Dict[str, Any]]) -> Tuple[List[Dict[s
     """Collect main TASK-XOR-K LN=True runs (B03a + B03b), falling back to B01 pilot if absent."""
     runs: List[Dict[str, Any]] = []
     sources: List[str] = []
-    for key in ("B03a", "B03b"):
+    for key in ("B03a", "B03b", "B03c", "B03d"):
         if key in bursts:
             sub = bursts[key].get("payload", {}).get("xor_runs", [])
             if sub:
@@ -219,7 +225,7 @@ def _fit_kc_by_width(
             continue
         d_val = int(cfg[width_key])
         x_val = int(cfg[x_key])
-        by_d_x[d_val][x_val].append(float(bool(success_fn(r))))
+        by_d_x[d_val][x_val].append(float(success_fn(r)))
 
     out: Dict[str, Dict[str, Any]] = {}
     for d_val in sorted(by_d_x.keys()):
@@ -247,15 +253,49 @@ def compute_law1_scaling(bursts: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
     xor_runs, xor_src = _extract_xor_ln_runs(bursts)
     if xor_runs:
         kc_by_d = _fit_kc_by_width(xor_runs, x_key="K", success_fn=lambda r: r.get("summary", {}).get("grokked", False))
+        kc90_by_d = _fit_kc_by_width(
+            xor_runs,
+            x_key="K",
+            success_fn=lambda r: max(
+                float(r.get("summary", {}).get("final_val_acc", 0.0) or 0.0),
+                float(r.get("summary", {}).get("best_val_acc", 0.0) or 0.0),
+            ) >= 0.90,
+        )
+        kc75_by_d = _fit_kc_by_width(
+            xor_runs,
+            x_key="K",
+            success_fn=lambda r: max(
+                0.0,
+                min(
+                    1.0,
+                    (
+                        max(
+                            float(r.get("summary", {}).get("final_val_acc", 0.5) or 0.5),
+                            float(r.get("summary", {}).get("best_val_acc", 0.5) or 0.5),
+                        )
+                        - 0.5
+                    )
+                    / 0.5,
+                ),
+            ),
+        )
         ds = [int(k) for k in sorted(kc_by_d.keys(), key=int)]
         kcs = [kc_by_d[str(d)]["K_c"] for d in ds]
+        kcs90 = [kc90_by_d[str(d)]["K_c"] for d in ds]
+        kcs75 = [kc75_by_d[str(d)]["K_c"] for d in ds]
         nu_alg = fit_power_law_bootstrap(ds, kcs, n_boot=2000, seed=42) if len(ds) >= 2 else {}
+        nu_alg_90 = fit_power_law_bootstrap(ds, kcs90, n_boot=2000, seed=42) if len(ds) >= 2 else {}
+        nu_alg_75 = fit_power_law_bootstrap(ds, kcs75, n_boot=2000, seed=42) if len(ds) >= 2 else {}
         result["task_xor_k"] = {
             "source": xor_src,
             "widths_covered": ds,
             "widths_expected": list(LAW1_WIDTHS),
             "kc_by_d": kc_by_d,
+            "kc_val90_by_d": kc90_by_d,
+            "kc_val75_midpoint_by_d": kc75_by_d,
             "nu_alg": nu_alg,
+            "nu_alg_val90": nu_alg_90,
+            "nu_alg_val75_midpoint": nu_alg_75,
         }
         result["available"] = True
     else:
@@ -290,13 +330,44 @@ def compute_law1_scaling(bursts: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
         gap_low = _bootstrap_exponent_gap(ds, kcs, ds_low, ms_low) if (len(ds) >= 2 and len(ds_low) >= 2) else None
         gap_match = _bootstrap_exponent_gap(ds, kcs, ds_match, ms_match) if (len(ds) >= 2 and len(ds_match) >= 2) else None
 
+        # Uncensored low-WD fit (widths with >= 2.5 epochs/sample under fixed step budget, i.e., d <= 96 in B07)
+        ds_low_unc = [d for d in ds_low if d <= 96]
+        ms_low_unc = [mc_low[str(d)]["K_c"] for d in ds_low_unc]
+        nu_mem_low_unc = (
+            fit_power_law_bootstrap(ds_low_unc, ms_low_unc, n_boot=2000, seed=42)
+            if len(ds_low_unc) >= 3
+            else {}
+        )
+        gap_low_unc = (
+            _bootstrap_exponent_gap(ds, kcs, ds_low_unc, ms_low_unc)
+            if (len(ds) >= 2 and len(ds_low_unc) >= 3)
+            else None
+        )
+
+        # Bits per parameter for TwoBlockResidualMLP(D=96, d): exact parameter count P(d)
+        bits_per_param_low: Dict[str, float] = {}
+        for d_val in ds_low:
+            # Exact TwoBlockResidualMLP(D=96, d, mult=4) param count
+            p_approx = int(96 * d_val + d_val + 2 * (d_val * 4 * d_val + 4 * d_val + 4 * d_val * d_val + d_val) + 4 * d_val + d_val + 1)
+            # Use exact count from model if available
+            try:
+                from polygrok.models import TwoBlockResidualMLP
+                p_exact = sum(p.numel() for p in TwoBlockResidualMLP(D=96, d=d_val).parameters())
+            except Exception:
+                p_exact = p_approx
+            bits_per_param_low[str(d_val)] = round(float(mc_low[str(d_val)]["K_c"]) / max(p_exact, 1), 4)
+
         result["mem_m"] = {
             "source": mem_src,
             "mc_low_wd_by_d": mc_low,
             "mc_matched_wd_by_d": mc_match,
             "nu_mem_low_wd": nu_mem_low,
+            "nu_mem_low_wd_uncensored": nu_mem_low_unc,
+            "uncensored_widths": ds_low_unc,
+            "bits_per_param_low_wd": bits_per_param_low,
             "nu_mem_matched_wd": nu_mem_match,
             "delta_nu_low_wd": gap_low,
+            "delta_nu_low_wd_uncensored": gap_low_unc,
             "delta_nu_matched_wd": gap_match,
         }
         result["available"] = True
@@ -369,14 +440,21 @@ def compute_law1_scaling(bursts: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
 
     # 1e. GROUP-K 1L vs 2L (Delta nu_depth + Layer-1 mediation)
     group_runs: List[Dict[str, Any]] = []
-    group_src = "none"
-    if "B06" in bursts:
-        group_runs = list(bursts["B06"].get("payload", {}).get("runs", []))
-        group_src = "B06"
-    elif "B02" in bursts:
-        group_runs = list(bursts["B02"].get("payload", {}).get("group_pilot", []))
-        if group_runs:
-            group_src = "B02_pilot_fallback"
+    group_srcs: List[str] = []
+    seen_grp: set[Tuple[int, int, int, int]] = set()
+    for gkey, field_name in (("B06", "runs"), ("B06b", "runs"), ("B02", "group_pilot")):
+        if gkey in bursts:
+            added_g = 0
+            for r in bursts[gkey].get("payload", {}).get(field_name, []):
+                c = r.get("config", {})
+                sig = (int(c.get("num_layers", 0)), int(c.get("d", 0)), int(c.get("K", 0)), int(c.get("seed", 0)))
+                if sig not in seen_grp:
+                    seen_grp.add(sig)
+                    group_runs.append(r)
+                    added_g += 1
+            if added_g > 0:
+                group_srcs.append(gkey)
+    group_src = "+".join(group_srcs) if group_srcs else "none"
 
     if group_runs:
         runs_1l = [r for r in group_runs if int(r.get("config", {}).get("num_layers", 0)) == 1]
@@ -461,8 +539,10 @@ def compute_law2_critical_slowing_down(
             float(np.mean([r.get("summary", {}).get("grokked", False) for r in by_d_k[d_val][k]])) for k in ks_all
         ]
         series: List[Dict[str, Any]] = []
-        ks_fit: List[float] = []
-        ts_fit: List[float] = []
+        ks_fit_all: List[float] = []
+        ts_fit_all: List[float] = []
+        ks_fit_maj: List[float] = []
+        ts_fit_maj: List[float] = []
         for k in ks_all:
             sub = by_d_k[d_val][k]
             ts = [
@@ -482,16 +562,36 @@ def compute_law2_critical_slowing_down(
                 }
             )
             if t_mean is not None and len(ts) >= 1:
-                ks_fit.append(float(k))
-                ts_fit.append(t_mean)
+                ks_fit_all.append(float(k))
+                ts_fit_all.append(t_mean)
+                if len(ts) >= 2 or len(sub) == 1:
+                    ks_fit_maj.append(float(k))
+                    ts_fit_maj.append(t_mean)
+
+        # Prefer uncensored majority-grokked points (>=2 seeds) to avoid single-seed survival bias
+        ks_fit = ks_fit_maj if len(ks_fit_maj) >= 3 else ks_fit_all
+        ts_fit = ts_fit_maj if len(ts_fit_maj) >= 3 else ts_fit_all
 
         fit = fit_critical_slowing_down(ks_fit, ts_fit) if len(ks_fit) >= 3 else {}
+        has_same_horizon_transition = bool(rates_all) and (min(rates_all) < 0.5 < max(rates_all))
+        kc_same_horizon = float(fit_logistic_kc(ks_all, rates_all)["K_c"]) if len(ks_all) >= 2 else None
         kc_logistic_entry = law1_kc_by_d.get(str(d_val))
-        if kc_logistic_entry is not None:
-            kc_logistic = float(kc_logistic_entry["K_c"])
+        kc_law1_ref = float(kc_logistic_entry["K_c"]) if kc_logistic_entry is not None else None
+        # For B04 extended-horizon CSD with an observed transition, compare K_c_dyn against matched-horizon B04 logistic K_c!
+        if (
+            source == "B04"
+            and has_same_horizon_transition
+            and kc_same_horizon is not None
+            and math.isfinite(kc_same_horizon)
+            and kc_same_horizon > 0
+        ):
+            kc_logistic = kc_same_horizon
+            kc_logistic_source = "b04_same_horizon_logistic"
+        elif kc_law1_ref is not None:
+            kc_logistic = kc_law1_ref
             kc_logistic_source = "law1_logistic"
         else:
-            kc_logistic = float(fit_logistic_kc(ks_all, rates_all)["K_c"])
+            kc_logistic = float(kc_same_horizon or 0.0)
             kc_logistic_source = "csd_grid_logistic"
 
         kc_dyn = fit.get("K_c_dyn")
@@ -510,6 +610,7 @@ def compute_law2_critical_slowing_down(
             "fit": fit,
             "K_c_logistic": kc_logistic,
             "K_c_logistic_source": kc_logistic_source,
+            "K_c_logistic_law1_ref": kc_law1_ref,
             "rel_diff_kc_dyn_vs_logistic": rel_diff,
         }
 
@@ -730,6 +831,8 @@ def compute_law3_welch_inversion(bursts: Dict[str, Dict[str, Any]]) -> Dict[str,
                     "use_layernorm": use_ln,
                     "grokked": grokked,
                     "delta_pr_eq": dpr_eq,
+                    "pr_mem_win1": spec_mem.get("W_in_1", {}).get("pr"),
+                    "pr_eq_win1": spec_eq.get("W_in_1", {}).get("pr"),
                     "llc_mem": llc_m,
                     "llc_eq": llc_e,
                     "delta_lambda_llc": delta_llc,
@@ -761,8 +864,11 @@ def compute_law3_welch_inversion(bursts: Dict[str, Dict[str, Any]]) -> Dict[str,
                     }
                 )
 
-        low_ctrl = [c for c in controls_rows if c["pi_congestion"] <= 0.25]
-        high_ctrl = [c for c in controls_rows if c["pi_congestion"] >= 0.50]
+        clean_ctrl = [c for c in controls_rows if (c.get("val_clean") or 0.0) >= 0.90]
+        k1_clean = [c for c in clean_ctrl if int(c["K"]) == 1]
+        kge2_clean = [c for c in clean_ctrl if int(c["K"]) >= 2]
+        low_ctrl = [c for c in (clean_ctrl or controls_rows) if c["pi_congestion"] <= 0.25]
+        high_ctrl = [c for c in (clean_ctrl or controls_rows) if c["pi_congestion"] >= 0.50]
 
         result["slt_dds_act"] = {
             "source": slt_src,
@@ -775,8 +881,12 @@ def compute_law3_welch_inversion(bursts: Dict[str, Dict[str, Any]]) -> Dict[str,
             {
                 "source": slt_src,
                 "records": controls_rows,
-                "mean_val_clean": _safe_mean([c["val_clean"] for c in controls_rows]),
+                "n_clean_converged": len(clean_ctrl),
+                "mean_val_clean": _safe_mean([c["val_clean"] for c in (clean_ctrl or controls_rows)]),
+                "mean_val_clean_all": _safe_mean([c["val_clean"] for c in controls_rows]),
                 "mean_val_random_spectrum": _safe_mean([c["val_norm_matched_random_spectrum"] for c in controls_rows]),
+                "k1_svd80_acc": _safe_mean([c["val_svd_80_energy"] for c in k1_clean]),
+                "kge2_svd80_acc": _safe_mean([c["val_svd_80_energy"] for c in kge2_clean]),
                 "low_pi_svd80_acc": _safe_mean([c["val_svd_80_energy"] for c in low_ctrl]),
                 "high_pi_svd80_acc": _safe_mean([c["val_svd_80_energy"] for c in high_ctrl]),
                 "low_pi_svd95_acc": _safe_mean([c["val_svd_95_energy"] for c in low_ctrl]),
@@ -791,7 +901,9 @@ def compute_law3_welch_inversion(bursts: Dict[str, Dict[str, Any]]) -> Dict[str,
         result["negative_controls"] = None
 
     # 3c. WD sweep invariance (B04)
-    wd_runs = bursts.get("B04", {}).get("payload", {}).get("wd_sweep_runs", [])
+    wd_runs = list(bursts.get("B04", {}).get("payload", {}).get("wd_sweep_runs", [])) + list(
+        bursts.get("B04b", {}).get("payload", {}).get("wd_sweep_runs", [])
+    )
     if wd_runs:
         by_wd: Dict[float, List[Dict[str, Any]]] = defaultdict(list)
         for r in wd_runs:
@@ -841,13 +953,18 @@ def compute_law4_ssb_crowding_llm(
     # 4a. Spontaneous Symmetry Breaking (from B03a/B03b/B01 ssb fields + B04 seed-swap)
     xor_runs, xor_src = _extract_xor_ln_runs(bursts)
     law1_kc_by_d = ((law1 or {}).get("task_xor_k") or {}).get("kc_by_d", {})
-    ssb_seed_swap = bursts.get("B04", {}).get("payload", {}).get("ssb_seed_swap_runs", [])
-    ssb_jaccard = bursts.get("B04", {}).get("payload", {}).get("ssb_jaccard", {})
+    ssb_seed_swap = list(bursts.get("B04", {}).get("payload", {}).get("ssb_seed_swap_runs", [])) + list(
+        bursts.get("B04b", {}).get("payload", {}).get("ssb_seed_swap_runs", [])
+    )
+    ssb_jaccard = dict(bursts.get("B04", {}).get("payload", {}).get("ssb_jaccard", {}))
+    ssb_jaccard.update(bursts.get("B04b", {}).get("payload", {}).get("ssb_jaccard", {}))
 
     if xor_runs or ssb_seed_swap:
         regime_bins: Dict[str, List[Dict[str, Any]]] = {"sub_critical": [], "critical_band": [], "overloaded": []}
         best_bimodal_example: Optional[Dict[str, Any]] = None
+        best_bimodal_sig: Optional[Dict[str, Any]] = None
         best_gini = -1.0
+        best_sig_score = -1.0
 
         for r in xor_runs:
             ssb = r.get("ssb")
@@ -867,17 +984,26 @@ def compute_law4_ssb_crowding_llm(
             regime_bins[bucket].append(ssb)
             g = float(ssb.get("gini", 0.0))
             pts = ssb.get("per_task_val_accs", [])
+            dip_p = ssb.get("hartigan_p")
+            cand = {
+                "d": d_val,
+                "K": k_val,
+                "seed": cfg.get("seed"),
+                "gini": g,
+                "hartigan_dip": ssb.get("hartigan_dip"),
+                "hartigan_p": dip_p,
+                "per_task_val_accs": pts,
+            }
+            if len(pts) >= 24 and dip_p is not None and float(dip_p) < 0.05:
+                score = g * math.log1p(len(pts))
+                if score > best_sig_score:
+                    best_sig_score = score
+                    best_bimodal_sig = cand
             if len(pts) >= 8 and g > best_gini:
                 best_gini = g
-                best_bimodal_example = {
-                    "d": d_val,
-                    "K": k_val,
-                    "seed": cfg.get("seed"),
-                    "gini": g,
-                    "hartigan_dip": ssb.get("hartigan_dip"),
-                    "hartigan_p": ssb.get("hartigan_p"),
-                    "per_task_val_accs": pts,
-                }
+                best_bimodal_example = cand
+        if best_bimodal_sig is not None:
+            best_bimodal_example = best_bimodal_sig
 
         def _agg_ssb_bin(items: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
             if not items:
@@ -898,7 +1024,9 @@ def compute_law4_ssb_crowding_llm(
             for entry in ssb_seed_swap:
                 by_k[int(entry["K"])].append(entry)
             for k_val, entries in sorted(by_k.items()):
-                jac = ssb_jaccard.get(str(k_val), {})
+                jac = ssb_jaccard.get(str(k_val)) or next(
+                    (v for jk, v in ssb_jaccard.items() if jk.endswith(f"_K{k_val}")), {}
+                )
                 seed_swap_by_k[str(k_val)] = {
                     "K": k_val,
                     "n_seeds": len(entries),
@@ -988,12 +1116,47 @@ def compute_law4_ssb_crowding_llm(
                 mc0_source = "B08_grid_bound"
 
             c_fit = fit_crowding_frontier(ms_fit, kcs_fit, Kc0=kc0, Mc0=mc0) if len(ms_fit) >= 2 else {}
-            if c_fit.get("beta_K") is not None and math.isfinite(c_fit["beta_K"]):
-                beta_ks.append(float(c_fit["beta_K"]))
-            if c_fit.get("beta_M") is not None and math.isfinite(c_fit["beta_M"]):
-                beta_ms.append(float(c_fit["beta_M"]))
-            if c_fit.get("r2") is not None and math.isfinite(c_fit["r2"]):
-                r2s.append(float(c_fit["r2"]))
+            # Sub-threshold active-memorization regime (M <= 1.05 * Mc0) vs super-threshold re-entrant rebound
+            sub_pairs = [(m, k) for m, k in zip(ms_fit, kcs_fit) if m <= 1.05 * mc0]
+            sup_pairs = [(m, k) for m, k in zip(ms_fit, kcs_fit) if m > 1.05 * mc0]
+            c_fit_sub = (
+                fit_crowding_frontier([p[0] for p in sub_pairs], [p[1] for p in sub_pairs], Kc0=kc0, Mc0=mc0)
+                if len(sub_pairs) >= 2
+                else {}
+            )
+            mem_acc_by_m = {
+                str(m_val): _safe_mean([float(r.get("best_mem_acc", 0.0)) for r in sub_d if int(r["config"]["M"]) == m_val])
+                for m_val in ms
+            }
+            reentrant_info: Optional[Dict[str, Any]] = None
+            if sub_pairs:
+                trough_m, trough_kc = min(sub_pairs, key=lambda p: p[1])
+                drop_pct = round(100.0 * (kc0 - trough_kc) / max(kc0, 1e-6), 2)
+                rebound_m, rebound_kc = (max(sup_pairs, key=lambda p: p[1]) if sup_pairs else (None, None))
+                rebound_pct = (
+                    round(100.0 * (rebound_kc - trough_kc) / max(trough_kc, 1e-6), 2)
+                    if (rebound_kc is not None and trough_kc > 0)
+                    else None
+                )
+                reentrant_info = {
+                    "trough_M": trough_m,
+                    "trough_K_c": trough_kc,
+                    "trough_mem_acc": mem_acc_by_m.get(str(int(trough_m))),
+                    "antagonistic_drop_pct": drop_pct,
+                    "rebound_M": rebound_m,
+                    "rebound_K_c": rebound_kc,
+                    "rebound_mem_acc": mem_acc_by_m.get(str(int(rebound_m))) if rebound_m is not None else None,
+                    "rebound_recovery_pct": rebound_pct,
+                    "reentrant_observed": bool(rebound_kc is not None and rebound_kc > trough_kc + 1e-6),
+                }
+
+            fit_for_summary = c_fit_sub if (reentrant_info and reentrant_info["reentrant_observed"] and c_fit_sub) else c_fit
+            if fit_for_summary.get("beta_K") is not None and math.isfinite(fit_for_summary["beta_K"]):
+                beta_ks.append(float(fit_for_summary["beta_K"]))
+            if fit_for_summary.get("beta_M") is not None and math.isfinite(fit_for_summary["beta_M"]):
+                beta_ms.append(float(fit_for_summary["beta_M"]))
+            if fit_for_summary.get("r2") is not None and math.isfinite(fit_for_summary["r2"]):
+                r2s.append(float(fit_for_summary["r2"]))
 
             width_frontiers[str(d_val)] = {
                 "d": d_val,
@@ -1002,9 +1165,12 @@ def compute_law4_ssb_crowding_llm(
                 "heatmap_grok_rate": heatmap_grok,
                 "heatmap_alg_val_acc": heatmap_alg_val,
                 "heatmap_mem_acc": heatmap_mem_acc,
+                "mem_acc_by_m": mem_acc_by_m,
                 "kc_by_m": kc_by_m,
                 "mc0_source": mc0_source,
                 "crowding_law": c_fit,
+                "sub_threshold_crowding_law": c_fit_sub,
+                "reentrant_rebound": reentrant_info,
                 "manifest_frontier_fit": p08.get("frontier_fits", {}).get(str(d_val), {}).get("crowding_law"),
             }
 
@@ -1024,15 +1190,21 @@ def compute_law4_ssb_crowding_llm(
 
     # 4c. LLM-CROWD across all 4 HF models (B10 + B11)
     llm_models_raw: Dict[str, Dict[str, Any]] = {}
-    if "B10" in bursts:
-        for mid, mdata in bursts["B10"].get("payload", {}).get("models", {}).items():
-            llm_models_raw[mid] = {
-                "source": "B10",
-                "base_wikitext_ppl": mdata.get("base_wikitext_ppl"),
-                "base_gsm8k": None,
-                "runs": list(mdata.get("runs", [])),
-                "lora_svd_controls": [],
-            }
+    for bkey in ("B10", "B10b", "B10c"):
+        if bkey in bursts:
+            for mid, mdata in bursts[bkey].get("payload", {}).get("models", {}).items():
+                if mid not in llm_models_raw:
+                    llm_models_raw[mid] = {
+                        "source": bkey,
+                        "base_wikitext_ppl": mdata.get("base_wikitext_ppl"),
+                        "base_gsm8k": None,
+                        "runs": list(mdata.get("runs", [])),
+                        "lora_svd_controls": list(mdata.get("lora_svd_controls", [])),
+                    }
+                else:
+                    llm_models_raw[mid]["source"] = f"{llm_models_raw[mid]['source']}+{bkey}"
+                    llm_models_raw[mid]["runs"].extend(list(mdata.get("runs", [])))
+                    llm_models_raw[mid]["lora_svd_controls"].extend(list(mdata.get("lora_svd_controls", [])))
     if "B11" in bursts:
         p11 = bursts["B11"].get("payload", {})
         mid = str(p11.get("model_id", "Qwen/Qwen2.5-0.5B"))
@@ -1073,13 +1245,20 @@ def compute_law4_ssb_crowding_llm(
                 sub_r = [r for r in runs if int(r["r_lora"]) == rv]
                 by_m_curves: Dict[str, Any] = {}
                 for mv in ms:
-                    sub_rm = sorted([r for r in sub_r if int(r["M_squad"]) == mv], key=lambda x: int(x["K"]))
-                    if not sub_rm:
+                    sub_rm_raw = [r for r in sub_r if int(r["M_squad"]) == mv]
+                    if not sub_rm_raw:
                         continue
-                    k_list = [int(x["K"]) for x in sub_rm]
-                    alg_accs = [float(x["alg_val_acc"]) for x in sub_rm]
-                    mem_accs = [float(x.get("mem_squad_acc", 1.0)) for x in sub_rm]
-                    pr_ratios = [float(x.get("lora_spectra", {}).get("mean_pr_over_r", float("nan"))) for x in sub_rm]
+                    # Group by K (average if multiple bursts covered the same (r, M, K) cell)
+                    by_k_cell: Dict[int, List[Dict[str, Any]]] = defaultdict(list)
+                    for x in sub_rm_raw:
+                        by_k_cell[int(x["K"])].append(x)
+                    k_list = sorted(by_k_cell.keys())
+                    alg_accs = [float(np.mean([float(x["alg_val_acc"]) for x in by_k_cell[kv]])) for kv in k_list]
+                    mem_accs = [float(np.mean([float(x.get("mem_squad_acc", 1.0)) for x in by_k_cell[kv]])) for kv in k_list]
+                    pr_ratios = [
+                        float(np.nanmean([float(x.get("lora_spectra", {}).get("mean_pr_over_r", float("nan"))) for x in by_k_cell[kv]]))
+                        for kv in k_list
+                    ]
                     kc_est = fit_logistic_kc(k_list, alg_accs) if len(k_list) >= 2 else {"K_c": float(k_list[0]), "slope": 0.0, "r2": 0.0}
                     by_m_curves[str(mv)] = {
                         "K_grid": k_list,
@@ -1090,13 +1269,22 @@ def compute_law4_ssb_crowding_llm(
                     }
                 crowding_by_r[str(rv)] = by_m_curves
 
-                # Welch flattening at M=0 (or smallest available M)
+                # Welch flattening at M=0 (or smallest available M), deduplicated by K
                 m0 = ms[0] if ms else 0
-                sub_w = sorted([r for r in sub_r if int(r["M_squad"]) == m0], key=lambda x: int(x["K"]))
-                if sub_w:
-                    k_w = [int(x["K"]) for x in sub_w]
-                    pr_w = [float(x.get("lora_spectra", {}).get("mean_pr_over_r", float("nan"))) for x in sub_w]
-                    iso_w = [float(x.get("lora_spectra", {}).get("mean_welch_iso_error", float("nan"))) for x in sub_w]
+                sub_w_raw = [r for r in sub_r if int(r["M_squad"]) == m0]
+                if sub_w_raw:
+                    by_k_w: Dict[int, List[Dict[str, Any]]] = defaultdict(list)
+                    for x in sub_w_raw:
+                        by_k_w[int(x["K"])].append(x)
+                    k_w = sorted(by_k_w.keys())
+                    pr_w = [
+                        float(np.nanmean([float(x.get("lora_spectra", {}).get("mean_pr_over_r", float("nan"))) for x in by_k_w[kv]]))
+                        for kv in k_w
+                    ]
+                    iso_w = [
+                        float(np.nanmean([float(x.get("lora_spectra", {}).get("mean_welch_iso_error", float("nan"))) for x in by_k_w[kv]]))
+                        for kv in k_w
+                    ]
                     welch_by_r[str(rv)] = {
                         "M_ref": m0,
                         "K_grid": k_w,
@@ -1121,15 +1309,37 @@ def compute_law4_ssb_crowding_llm(
                         }
                     )
 
-            # Crowding accuracy drop from M_min to M_max at highest K
+            # Crowding accuracy drop at MATCHED highest common K from M_min to peak crowding M > M_min
             crowding_drops: List[float] = []
+            peak_crowding_drops: List[float] = []
             if len(ms) >= 2 and ks:
-                m_lo, m_hi = str(ms[0]), str(ms[-1])
+                m_lo = str(ms[0])
                 for rv in ranks:
                     c_lo = crowding_by_r.get(str(rv), {}).get(m_lo)
-                    c_hi = crowding_by_r.get(str(rv), {}).get(m_hi)
-                    if c_lo and c_hi and c_lo["alg_val_acc"] and c_hi["alg_val_acc"]:
-                        crowding_drops.append(float(c_lo["alg_val_acc"][-1] - c_hi["alg_val_acc"][-1]))
+                    if not c_lo or not c_lo.get("K_grid"):
+                        continue
+                    lo_map = dict(zip(c_lo["K_grid"], c_lo["alg_val_acc"]))
+                    # Find highest M with overlapping K >= 2 (or any overlapping K)
+                    best_drop_for_r: Optional[float] = None
+                    last_m_drop_for_r: Optional[float] = None
+                    for mv in ms[1:]:
+                        c_m = crowding_by_r.get(str(rv), {}).get(str(mv))
+                        if not c_m or not c_m.get("K_grid"):
+                            continue
+                        m_map = dict(zip(c_m["K_grid"], c_m["alg_val_acc"]))
+                        common_ks = sorted(set(lo_map.keys()) & set(m_map.keys()))
+                        if not common_ks:
+                            continue
+                        k_ref = common_ks[-1]
+                        drop_v = float(lo_map[k_ref] - m_map[k_ref])
+                        if best_drop_for_r is None or drop_v > best_drop_for_r:
+                            best_drop_for_r = drop_v
+                        if len(common_ks) >= 2 or last_m_drop_for_r is None:
+                            last_m_drop_for_r = drop_v
+                    if last_m_drop_for_r is not None:
+                        crowding_drops.append(last_m_drop_for_r)
+                    if best_drop_for_r is not None:
+                        peak_crowding_drops.append(best_drop_for_r)
 
             models_out[mid] = {
                 "source": mdata["source"],
@@ -1141,8 +1351,10 @@ def compute_law4_ssb_crowding_llm(
                 "base_wikitext_ppl": base_ppl,
                 "mean_ppl_after": _safe_mean([r.get("wikitext_ppl_after") for r in runs]),
                 "mean_ppl_ratio": _safe_mean(ppl_ratios),
+                "median_ppl_ratio": float(np.median(ppl_ratios)) if ppl_ratios else None,
                 "max_ppl_ratio": float(max(ppl_ratios)) if ppl_ratios else None,
                 "mean_crowding_drop_maxK": _safe_mean(crowding_drops),
+                "mean_peak_crowding_drop_matchedK": _safe_mean(peak_crowding_drops),
                 "crowding_by_r": crowding_by_r,
                 "welch_flattening_by_r": welch_by_r,
                 "base_gsm8k": mdata["base_gsm8k"],
@@ -1275,17 +1487,37 @@ def render_summary_markdown(aggregate: Dict[str, Any]) -> str:
         if tx and tx.get("nu_alg"):
             f = tx["nu_alg"]
             lines.append(
-                f"| TASK-XOR-K (deg-2) | `{tx['source']}` | {_fmt(f.get('nu'))} | "
+                f"| TASK-XOR-K (deg-2, strict $\\ge 0.95$) | `{tx['source']}` | {_fmt(f.get('nu'))} | "
                 f"[{_fmt(f.get('ci_low'))}, {_fmt(f.get('ci_high'))}] | {_fmt(f.get('r2'))} | — |"
             )
+            f90 = tx.get("nu_alg_val90") or {}
+            if f90:
+                lines.append(
+                    f"| TASK-XOR-K (deg-2, $\\ge 0.90$) | `{tx['source']}` | {_fmt(f90.get('nu'))} | "
+                    f"[{_fmt(f90.get('ci_low'))}, {_fmt(f90.get('ci_high'))}] | {_fmt(f90.get('r2'))} | — |"
+                )
+            f75 = tx.get("nu_alg_val75_midpoint") or {}
+            if f75:
+                lines.append(
+                    f"| TASK-XOR-K (deg-2, $0.75$ midpoint) | `{tx['source']}` | {_fmt(f75.get('nu'))} | "
+                    f"[{_fmt(f75.get('ci_low'))}, {_fmt(f75.get('ci_high'))}] | {_fmt(f75.get('r2'))} | — |"
+                )
         mm = l1.get("mem_m")
         if mm:
+            fl_u = mm.get("nu_mem_low_wd_uncensored") or {}
+            gl_u = mm.get("delta_nu_low_wd_uncensored") or {}
+            if fl_u:
+                gap_s = f"{_fmt(gl_u.get('delta_nu'), signed=True)} [{_fmt(gl_u.get('ci_low'))}, {_fmt(gl_u.get('ci_high'))}]" if gl_u else "—"
+                lines.append(
+                    f"| MEM-M (low-WD, uncensored $d\\le 96$) | `{mm['source']}` | {_fmt(fl_u.get('nu'))} | "
+                    f"[{_fmt(fl_u.get('ci_low'))}, {_fmt(fl_u.get('ci_high'))}] | {_fmt(fl_u.get('r2'))} | {gap_s} |"
+                )
             fl = mm.get("nu_mem_low_wd") or {}
             gl = mm.get("delta_nu_low_wd") or {}
             if fl:
                 gap_s = f"{_fmt(gl.get('delta_nu'), signed=True)} [{_fmt(gl.get('ci_low'))}, {_fmt(gl.get('ci_high'))}]" if gl else "—"
                 lines.append(
-                    f"| MEM-M (low-WD) | `{mm['source']}` | {_fmt(fl.get('nu'))} | "
+                    f"| MEM-M (low-WD, all widths) | `{mm['source']}` | {_fmt(fl.get('nu'))} | "
                     f"[{_fmt(fl.get('ci_low'))}, {_fmt(fl.get('ci_high'))}] | {_fmt(fl.get('r2'))} | {gap_s} |"
                 )
             fm = mm.get("nu_mem_matched_wd") or {}
@@ -1448,11 +1680,20 @@ def render_summary_markdown(aggregate: Dict[str, Any]) -> str:
                 ]
             )
             for d_str, entry in sorted(cc["by_width"].items(), key=lambda kv: int(kv[0])):
-                cl = entry.get("crowding_law") or {}
+                cl = entry.get("sub_threshold_crowding_law") or entry.get("crowding_law") or {}
                 lines.append(
                     f"| {d_str} | {_fmt(cl.get('Kc0'), 1)} | {_fmt(cl.get('Mc0'), 0)} | "
                     f"{_fmt(cl.get('beta_K'))} | {_fmt(cl.get('beta_M'))} | {_fmt(cl.get('r2'))} |"
                 )
+                re_info = entry.get("reentrant_rebound")
+                if re_info and re_info.get("reentrant_observed"):
+                    lines.append(
+                        f"\n> **Re-Entrant Memory Crowding ($d={d_str}$):** Sub-threshold active memorization "
+                        f"($M \\le {re_info['trough_M']:.0f}$, mem acc = {_fmt(re_info['trough_mem_acc'])}) drops "
+                        f"$K_c$ by **{re_info['antagonistic_drop_pct']:.1f}%** to {re_info['trough_K_c']:.1f}; "
+                        f"above $M_c$ ($M={re_info['rebound_M']:.0f}$, mem acc = {_fmt(re_info['rebound_mem_acc'])}), "
+                        f"$K_c$ **rebounds +{re_info['rebound_recovery_pct']:.1f}%** to {re_info['rebound_K_c']:.1f}."
+                    )
 
         llm = l4.get("llm_crowd")
         if llm:

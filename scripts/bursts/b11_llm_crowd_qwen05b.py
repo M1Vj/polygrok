@@ -37,7 +37,11 @@ DEADLINE = T_START + 2200.0
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
-AMP_DTYPE = torch.bfloat16 if (torch.cuda.is_available() and torch.cuda.is_bf16_supported()) else torch.float16
+AMP_DTYPE = (
+    torch.bfloat16
+    if (torch.cuda.is_available() and torch.cuda.get_device_capability(0)[0] >= 8)
+    else torch.float16
+)
 USE_SCALER = AMP_DTYPE == torch.float16
 MODEL_ID = "Qwen/Qwen2.5-0.5B"
 print(f"[B11] Starting LLM-CROWD on {MODEL_ID} ({gpu_name}, dtype={AMP_DTYPE})", flush=True)
@@ -178,16 +182,18 @@ for r in [8, 16, 32, 64]:
                 break
             model = AutoModelForCausalLM.from_pretrained(MODEL_ID, torch_dtype=AMP_DTYPE).to(device)
             lora_mods = inject_lora(model, r=r)
+            for m_l in lora_mods:
+                m_l.scaling = 1.0
             n_params = lora_trainable_param_count(lora_mods)
 
-            tr_algo, va_algo = build_textual_algo_examples(K=K, n_tr_per_task=80, n_val_per_task=24, p=17, seed=42)
+            tr_algo, va_algo = build_textual_algo_examples(K=K, n_tr_per_task=160, n_val_per_task=64, p=8, seed=42)
             alg_inp, alg_attn, alg_lab = encode_qa_batch([(p, a) for p, a, _ in tr_algo])
             alg_inp, alg_attn, alg_lab = alg_inp.to(device), alg_attn.to(device), alg_lab.to(device)
             if M > 0:
                 mem_inp, mem_attn, mem_lab = encode_qa_batch(squad_pairs[:M], max_len=64)
                 mem_inp, mem_attn, mem_lab = mem_inp.to(device), mem_attn.to(device), mem_lab.to(device)
 
-            opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=3e-4, weight_decay=0.05)
+            opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=2e-4, weight_decay=0.05)
             scaler = torch.amp.GradScaler("cuda", enabled=USE_SCALER)
             t0 = time.monotonic()
             bs = 32

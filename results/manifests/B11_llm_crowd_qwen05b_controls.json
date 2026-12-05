@@ -1,0 +1,298 @@
+{
+  "burst_id": "B11_LLM_Crowd_Qwen05B_Controls",
+  "created_utc": "2026-12-04T18:16:44.359760+00:00",
+  "integrity": {
+    "algorithm": "sha256",
+    "payload_sha256": "36ae339275bb2cb438b15c8c560b590b36a1ca6411414910a1b571d294e58363"
+  },
+  "metadata": {
+    "elapsed_sec": 2220.22,
+    "gpu": "Tesla T4"
+  },
+  "payload": {
+    "base_gsm8k": {
+      "gsm8k_answer_nll": 1.4009,
+      "gsm8k_direct_match": 0.0,
+      "n_eval": 40
+    },
+    "base_wikitext_ppl": 22.656,
+    "lora_svd_controls": [],
+    "model_id": "Qwen/Qwen2.5-0.5B",
+    "runs": [
+      {
+        "K": 1,
+        "M_squad": 0,
+        "alg_val_acc": 1.0,
+        "elapsed_sec": 89.47,
+        "gsm8k_after": {
+          "gsm8k_answer_nll": 1.5716,
+          "gsm8k_direct_match": 0.0,
+          "n_eval": 40
+        },
+        "lora_spectra": {
+          "mean_frobenius": 0.1288758677740892,
+          "mean_pr_over_r": 0.28860476258255185,
+          "mean_reff_over_r": 0.7285110618741739,
+          "mean_welch_iso_error": 0.9650592222100213,
+          "n_adapters": 168.0
+        },
+        "lora_trainable_params": 4399104,
+        "mem_squad_acc": 1.0,
+        "model_id": "Qwen/Qwen2.5-0.5B",
+        "r_lora": 8,
+        "steps": 380,
+        "wikitext_ppl_after": 23.33
+      },
+      {
+        "K": 4,
+        "M_squad": 0,
+        "alg_val_acc": 1.0,
+        "elapsed_sec": 90.85,
+        "gsm8k_after": null,
+        "lora_spectra": {
+          "mean_frobenius": 0.23998768829430142,
+          "mean_pr_over_r": 0.3103257422113702,
+          "mean_reff_over_r": 0.7505387990247636,
+          "mean_welch_iso_error": 0.9442130855861164,
+          "n_adapters": 168.0
+        },
+        "lora_trainable_params": 4399104,
+        "mem_squad_acc": 1.0,
+        "model_id": "Qwen/Qwen2.5-0.5B",
+        "r_lora": 8,
+        "steps": 380,
+        "wikitext_ppl_after": 23.433
+      },
+      {
+        "K": 8,
+        "M_squad": 0,
+        "alg_val_acc": 0.974,
+        "elapsed_sec": 91.15,
+        "gsm8k_after": null,
+        "lora_spectra": {
+          "mean_frobenius": 0.2815685766482992,
+          "mean_pr_over_r": 0.32334098867362454,
+          "mean_reff_over_r": 0.7601220726612068,
+          "mean_welch_iso_error": 0.9322056905144737,
+          "n_adapters": 168.0
+        },
+        "lora_trainable_params": 4399104,
+        "mem_squad_acc": 1.0,
+        "model_id": "Qwen/Qwen2.5-0.5B",
+        "r_lora": 8,
+        "steps": 380,
+        "wikitext_ppl_after": 23.73
+      },
+      {
+        "K": 16,
+        "M_squad": 0,
+        "alg_val_acc": 0.7656,
+        "elapsed_sec": 93.7,
+        "gsm8k_after": {
+          "gsm8k_answer_nll": 1.4862,
+          "gsm8k_direct_match": 0.0,
+          "n_eval": 40
+        },
+        "lora_spectra": {
+          "mean_frobenius": 0.23161109002484453,
+          "mean_pr_over_r": 0.338675471909699,
+          "mean_reff_over_r": 0.7680397090457735,
+          "mean_welch_iso_error": 0.9170396533750352,
+          "n_adapters": 168.0
+        },
+        "lora_trainable_params": 4399104,
+        "mem_squad_acc": 1.0,
+        "model_id": "Qwen/Qwen2.5-0.5B",
+        "r_lora": 8,
+        "steps": 380,
+        "wikitext_ppl_after": 23.271
+      },
+      {
+        "K": 1,
+        "M_squad": 128,
+        "alg_val_acc": 0.9844,
+        "elapsed_sec": 196.15,
+        "gsm8k_after": null,
+        "lora_spectra": {
+          "mean_frobenius": 0.2177421341960629,
+          "mean_pr_over_r": 0.3901013698251474,
+          "mean_reff_over_r": 0.830046208131881,
+          "mean_welch_iso_error": 0.8677301648117247,
+          "n_adapters": 168.0
+        },
+        "lora_trainable_params": 4399104,
+        "mem_squad_acc": 1.0,
+        "model_id": "Qwen/Qwen2.5-0.5B",
+        "r_lora": 8,
+        "steps": 380,
+        "wikitext_ppl_after": 29.721
+      },
+      {
+        "K": 4,
+        "M_squad": 128,
+        "alg_val_acc": 1.0,
+        "elapsed_sec": 197.18,
+        "gsm8k_after": null,
+        "lora_spectra": {
+          "mean_frobenius": 0.2705443618774769,
+          "mean_pr_over_r": 0.36189740479347254,
+          "mean_reff_over_r": 0.8146162018889472,
+          "mean_welch_iso_error": 0.8944898127090364,
+          "n_adapters": 168.0
+        },
+        "lora_trainable_params": 4399104,
+        "mem_squad_acc": 1.0,
+        "model_id": "Qwen/Qwen2.5-0.5B",
+        "r_lora": 8,
+        "steps": 380,
+        "wikitext_ppl_after": 30.629
+      },
+      {
+        "K": 8,
+        "M_squad": 128,
+        "alg_val_acc": 0.8125,
+        "elapsed_sec": 196.94,
+        "gsm8k_after": null,
+        "lora_spectra": {
+          "mean_frobenius": 0.25982803268180715,
+          "mean_pr_over_r": 0.3697517752824795,
+          "mean_reff_over_r": 0.8192253261804581,
+          "mean_welch_iso_error": 0.8871759779396511,
+          "n_adapters": 168.0
+        },
+        "lora_trainable_params": 4399104,
+        "mem_squad_acc": 1.0,
+        "model_id": "Qwen/Qwen2.5-0.5B",
+        "r_lora": 8,
+        "steps": 380,
+        "wikitext_ppl_after": 30.192
+      },
+      {
+        "K": 16,
+        "M_squad": 128,
+        "alg_val_acc": 0.6146,
+        "elapsed_sec": 197.93,
+        "gsm8k_after": null,
+        "lora_spectra": {
+          "mean_frobenius": 0.2327172802761197,
+          "mean_pr_over_r": 0.4036610347351858,
+          "mean_reff_over_r": 0.8333800697610492,
+          "mean_welch_iso_error": 0.8548845451857362,
+          "n_adapters": 168.0
+        },
+        "lora_trainable_params": 4399104,
+        "mem_squad_acc": 1.0,
+        "model_id": "Qwen/Qwen2.5-0.5B",
+        "r_lora": 8,
+        "steps": 380,
+        "wikitext_ppl_after": 31.212
+      },
+      {
+        "K": 1,
+        "M_squad": 384,
+        "alg_val_acc": 1.0,
+        "elapsed_sec": 197.62,
+        "gsm8k_after": null,
+        "lora_spectra": {
+          "mean_frobenius": 0.288193767624242,
+          "mean_pr_over_r": 0.3837464591931729,
+          "mean_reff_over_r": 0.8192066683300904,
+          "mean_welch_iso_error": 0.873978525222767,
+          "n_adapters": 168.0
+        },
+        "lora_trainable_params": 4399104,
+        "mem_squad_acc": 1.0,
+        "model_id": "Qwen/Qwen2.5-0.5B",
+        "r_lora": 8,
+        "steps": 380,
+        "wikitext_ppl_after": 37.629
+      },
+      {
+        "K": 4,
+        "M_squad": 384,
+        "alg_val_acc": 0.9792,
+        "elapsed_sec": 199.2,
+        "gsm8k_after": null,
+        "lora_spectra": {
+          "mean_frobenius": 0.3094632883024003,
+          "mean_pr_over_r": 0.39207105134569464,
+          "mean_reff_over_r": 0.8243618614616848,
+          "mean_welch_iso_error": 0.8661913038009689,
+          "n_adapters": 168.0
+        },
+        "lora_trainable_params": 4399104,
+        "mem_squad_acc": 1.0,
+        "model_id": "Qwen/Qwen2.5-0.5B",
+        "r_lora": 8,
+        "steps": 380,
+        "wikitext_ppl_after": 38.277
+      },
+      {
+        "K": 8,
+        "M_squad": 384,
+        "alg_val_acc": 0.8333,
+        "elapsed_sec": 199.39,
+        "gsm8k_after": null,
+        "lora_spectra": {
+          "mean_frobenius": 0.31090961128384587,
+          "mean_pr_over_r": 0.3801380269052017,
+          "mean_reff_over_r": 0.8212296730350881,
+          "mean_welch_iso_error": 0.8777522322322641,
+          "n_adapters": 168.0
+        },
+        "lora_trainable_params": 4399104,
+        "mem_squad_acc": 1.0,
+        "model_id": "Qwen/Qwen2.5-0.5B",
+        "r_lora": 8,
+        "steps": 380,
+        "wikitext_ppl_after": 36.211
+      },
+      {
+        "K": 16,
+        "M_squad": 384,
+        "alg_val_acc": 0.651,
+        "elapsed_sec": 199.72,
+        "gsm8k_after": null,
+        "lora_spectra": {
+          "mean_frobenius": 0.3007255982651952,
+          "mean_pr_over_r": 0.39800558895582244,
+          "mean_reff_over_r": 0.8271463293404806,
+          "mean_welch_iso_error": 0.8608367602740016,
+          "n_adapters": 168.0
+        },
+        "lora_trainable_params": 4399104,
+        "mem_squad_acc": 1.0,
+        "model_id": "Qwen/Qwen2.5-0.5B",
+        "r_lora": 8,
+        "steps": 380,
+        "wikitext_ppl_after": 36.829
+      },
+      {
+        "K": 1,
+        "M_squad": 768,
+        "alg_val_acc": 1.0,
+        "elapsed_sec": 203.41,
+        "gsm8k_after": {
+          "gsm8k_answer_nll": 2.1195,
+          "gsm8k_direct_match": 0.025,
+          "n_eval": 40
+        },
+        "lora_spectra": {
+          "mean_frobenius": 0.35239414828607724,
+          "mean_pr_over_r": 0.37977568592344013,
+          "mean_reff_over_r": 0.8109768758572283,
+          "mean_welch_iso_error": 0.8782520652526901,
+          "n_adapters": 168.0
+        },
+        "lora_trainable_params": 4399104,
+        "mem_squad_acc": 0.9583,
+        "model_id": "Qwen/Qwen2.5-0.5B",
+        "r_lora": 8,
+        "steps": 380,
+        "wikitext_ppl_after": 39.061
+      }
+    ],
+    "scope_note": "Fixed-r_LoRA crowding frontier K_c(r_LoRA, M), LoRA Delta W Welch flattening, GSM8K probe, and SVD truncation controls (P_LoRA scales linearly as r_LoRA^1)."
+  },
+  "schema_version": "polygrok-manifest-v1.1"
+}

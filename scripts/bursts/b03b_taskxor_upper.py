@@ -25,13 +25,13 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
 
 WD = float(os.environ.get("POLYGROK_WD", "0.5"))
-N_TR = int(os.environ.get("POLYGROK_NTR", "1536"))
-LR = float(os.environ.get("POLYGROK_LR", "3e-3"))
+N_TR = int(os.environ.get("POLYGROK_NTR", "640"))
+LR = float(os.environ.get("POLYGROK_LR", "1.5e-3"))
 print(f"[B03b] Starting TASK-XOR-K Upper Widths (d=192, 256) on {gpu_name} (D=96, n_tr={N_TR}, wd={WD})", flush=True)
 
 width_k_grids = {
-    192: [1, 8, 24, 64, 112, 160, 224, 304, 384],
-    256: [1, 8, 32, 96, 160, 240, 320, 416, 512],
+    192: [1, 8, 32, 64, 96, 128, 160, 208, 256],
+    256: [1, 8, 48, 96, 144, 192, 240, 288, 352],
 }
 
 xor_runs = []
@@ -39,9 +39,9 @@ kc_by_d = {}
 for d_val, k_list in width_k_grids.items():
     if time.monotonic() >= DEADLINE - 90:
         break
-    all_cfgs = [{"K": k, "seed": s} for k in k_list for s in (0, 1, 2, 3, 4)]
+    all_cfgs = [{"K": k, "seed": s} for k in k_list for s in (0, 1, 2)]
     d_res = []
-    chunk_sz = 15 if d_val == 192 else 10
+    chunk_sz = 15 if d_val == 192 else 9
     for i in range(0, len(all_cfgs), chunk_sz):
         if time.monotonic() >= DEADLINE - 90:
             break
@@ -52,7 +52,7 @@ for d_val, k_list in width_k_grids.items():
             degree=2,
             n_tr=N_TR,
             n_val=512,
-            steps=55_000,
+            steps=40_000,
             batch_size=1024,
             lr=LR,
             weight_decay=WD,
