@@ -26,29 +26,29 @@
 
 ## Law 1 — Algorithmic Superposition vs. Memorization Scaling Walls
 
-| Substrate / Regime | Source | Exponent $\nu$ | 95% Bootstrap CI | $R^2$ | Gap $\Delta\nu$ (95% CI) |
+| Substrate / Regime | Source | Exponent $`\nu`$ | 95% Bootstrap CI | $R^2$ | Gap $`\Delta\nu`$ (95% CI) |
 |---|---|---:|---|---:|---|
-| TASK-XOR-K (deg-2, strict $\ge 0.95$) | `B03a+B03b+B03c+B03d` | 1.199 | [0.433, 1.820] | 0.839 | — |
-| TASK-XOR-K (deg-2, $\ge 0.90$) | `B03a+B03b+B03c+B03d` | 1.316 | [1.053, 1.576] | 0.980 | — |
+| TASK-XOR-K (deg-2, strict $`\ge 0.95`$) | `B03a+B03b+B03c+B03d` | 1.199 | [0.433, 1.820] | 0.839 | — |
+| TASK-XOR-K (deg-2, $`\ge 0.90`$) | `B03a+B03b+B03c+B03d` | 1.316 | [1.053, 1.576] | 0.980 | — |
 | TASK-XOR-K (deg-2, $0.75$ midpoint) | `B03a+B03b+B03c+B03d` | 1.254 | [1.098, 1.525] | 0.979 | — |
-| MEM-M (low-WD, uncensored $d\le 96$) | `B07` | 1.539 | [0.767, 1.920] | 0.983 | +0.341 [-0.587, 1.149] |
+| MEM-M (low-WD, uncensored $`d\le 96`$) | `B07` | 1.539 | [0.767, 1.920] | 0.983 | +0.341 [-0.587, 1.149] |
 | MEM-M (low-WD, all widths) | `B07` | 1.167 | [0.783, 1.561] | 0.927 | -0.031 [-0.836, 0.877] |
 | MEM-M (matched-WD) | `B07` | 0.957 | [0.471, 1.195] | 0.962 | -0.242 [-1.080, 0.600] |
-| SPARSE-CIRCUIT-K (s=4, right-censored) | `B05` | — *(grid-censored)* | Max solved: $\ge 6.67\times d$ | — | — |
+| SPARSE-CIRCUIT-K (s=4, right-censored) | `B05` | — *(grid-censored)* | Max solved: $`\ge 6.67\times d`$ | — | — |
 | GROUP-K (1-Layer) | `B06+B06b+B02` | 0.567 | [-0.000, 2.409] | 0.685 | — |
 | GROUP-K (2-Layer) | `B06+B06b+B02` | 0.000 | [-0.000, 0.000] | — | -0.567 [-2.409, 0.000] |
 
-**GROUP-K 2L Layer-1 Activation-Patching Mediation:** `0 / 16` 2-Layer $K \ge 2$ runs grokked (unpatched models stayed at uniform chance $1/53 = 0.019$); Layer-1 patching mediation is therefore inapplicable on converged circuits (ungrokked raw diagnostic: shared-adder = 0.018).
+**GROUP-K 2L Layer-1 Activation-Patching Mediation:** `0 / 16` 2-Layer $`K \ge 2`$ runs grokked (unpatched models stayed at uniform chance $1/53 = 0.019$); Layer-1 patching mediation is therefore inapplicable on converged circuits (ungrokked raw diagnostic: shared-adder = 0.018).
 
 ## Law 2 — Critical Slowing Down & Dynamical Wall Agreement
 
-| Width $d$ | $K_{c,\mathrm{dyn}}$ | Logistic $K_c$ | $|K_{c,\mathrm{dyn}} - K_c|/K_c$ | Exponent $\gamma$ | $\Delta\mathrm{AIC}$ | $\Delta\mathrm{AIC}_c$ | $R^2_{\log}$ |
+| Width $d$ | $`K_{c,\mathrm{dyn}}`$ | Logistic $`K_c`$ | $`\lvert K_{c,\mathrm{dyn}} - K_c\rvert / K_c`$ | Exponent $`\gamma`$ | $`\Delta\mathrm{AIC}`$ | $`\Delta\mathrm{AIC}_c`$ | $`R^2_{\log}`$ |
 |---:|---:|---:|---:|---:|---:|---:|---:|
 | 32 | 26.61 | 23.92 | 0.113 | 1.842 | +2.84 | -2.16 | 0.950 |
 
-## Law 3 — Welch-Frame Rank-Complexity Decoupling (Transient $t_{\mathrm{grok}}$ & Converged $t_{\mathrm{eq}}$)
+## Law 3 — Welch-Frame Rank-Complexity Decoupling (Transient $`t_{\mathrm{grok}}`$ & Converged $`t_{\mathrm{eq}}`$)
 
-| Norm Mode | Matrix | Low-$\Pi$ $\Delta\mathrm{PR}_{\mathrm{grok}}$ | High-$\Pi$ $\Delta\mathrm{PR}_{\mathrm{grok}}$ | Low-$\Pi$ $\Delta\mathrm{PR}_{\mathrm{eq}}$ | High-$\Pi$ $\Delta\mathrm{PR}_{\mathrm{eq}}$ | Crossover $\Pi^*_{\mathrm{eq}}$ | Strict Overshoot ($>0$)? |
+| Norm Mode | Matrix | Low-$`\Pi`$ $`\Delta\mathrm{PR}_{\mathrm{grok}}`$ | High-$`\Pi`$ $`\Delta\mathrm{PR}_{\mathrm{grok}}`$ | Low-$`\Pi`$ $`\Delta\mathrm{PR}_{\mathrm{eq}}`$ | High-$`\Pi`$ $`\Delta\mathrm{PR}_{\mathrm{eq}}`$ | Crossover $`\Pi^*_{\mathrm{eq}}`$ | Strict Overshoot ($>0$)? |
 |---|---|---:|---:|---:|---:|---:|---|
 | LayerNorm | `W_in_1` | -69.01 | -37.46 | -85.04 | -53.77 | — | NO |
 | LayerNorm | `W_out_1` | -24.94 | -19.57 | -31.38 | -32.51 | — | NO |
@@ -57,33 +57,33 @@
 | No-LayerNorm | `W_out_1` | -20.18 | — | -22.25 | — | — | NO |
 | No-LayerNorm | `W_in_2` | -29.91 | — | -36.50 | — | — | NO |
 
-**SLT-LLC / Fisher-Gram DDS / Conditional Activation Rank Decoupling** (`B09`, $n=11$ cleanly grokked / 15 total probes): Strict $\Delta\mathrm{PR}_{\mathrm{eq}}(W_{in,1})>0$ overshoot above MP $t_{\mathrm{mem}}$ bulk = `0 / 11` (falsified); complexity drops on cleanly grokked runs: Fisher-Gram $\Delta\mathrm{DDS}<0$ in `10 / 11`, activation rank $\Delta r_{\mathrm{eff}}(H_1|u_k)<0$ in `11 / 11`, No-LN $\Delta\lambda_{\mathrm{LLC}}<0$ in `3 / 3`.
-**Negative Controls:** Clean val = 0.987, Norm-matched random spectrum = 0.488, SVD-80% low-$\Pi$ = 0.762 vs high-$\Pi$ = 0.599.
-**Shared-Basis Positive Control:** At $K=160$, grok rate = 1.000, $\Delta\mathrm{PR}_{\mathrm{eq}}(W_{in,1})$ = -44.37.
+**SLT-LLC / Fisher-Gram DDS / Conditional Activation Rank Decoupling** (`B09`, $n=11$ cleanly grokked / 15 total probes): Strict $`\Delta\mathrm{PR}_{\mathrm{eq}}(W_{in,1})>0`$ overshoot above MP $`t_{\mathrm{mem}}`$ bulk = `0 / 11` (falsified); complexity drops on cleanly grokked runs: Fisher-Gram $`\Delta\mathrm{DDS}<0`$ in `10 / 11`, activation rank $`\Delta r_{\mathrm{eff}}(H_1|u_k)<0`$ in `11 / 11`, No-LN $`\Delta\lambda_{\mathrm{LLC}}<0`$ in `3 / 3`.
+**Negative Controls:** Clean val = 0.987, Norm-matched random spectrum = 0.488, SVD-80% low-$`\Pi`$ = 0.762 vs high-$`\Pi`$ = 0.599.
+**Shared-Basis Positive Control:** At $K=160$, grok rate = 1.000, $`\Delta\mathrm{PR}_{\mathrm{eq}}(W_{in,1})`$ = -44.37.
 
 ## Law 4 — Spontaneous Symmetry Breaking, Coupled Crowding & LLM-CROWD
 
 ### 4a. Spontaneous Symmetry Breaking Across Capacity Regimes
 
-| Regime | Runs | Mean Gini $G_{\mathrm{SSB}}$ | Peak Gini $G_{\mathrm{SSB}}$ |
+| Regime | Runs | Mean Gini $`G_{\mathrm{SSB}}`$ | Peak Gini $`G_{\mathrm{SSB}}`$ |
 |---|---:|---:|---:|
-| Sub-Critical ($K < 0.7 K_c$) | 103 | 0.022 | 0.155 |
-| Critical Band ($0.7\text{–}1.5 K_c$) | 69 | 0.061 | 0.145 |
-| Overloaded ($K > 1.5 K_c$) | 68 | 0.077 | 0.137 |
+| Sub-Critical ($`K < 0.7 K_c`$) | 103 | 0.022 | 0.155 |
+| Critical Band ($`0.7\text{–}1.5 K_c`$) | 69 | 0.061 | 0.145 |
+| Overloaded ($`K > 1.5 K_c`$) | 68 | 0.077 | 0.137 |
 
-> **Representative Bimodal Showcase (`B01 (pilot)`, $d=64, K=96$):** winners/mid/losers = `47/1/48`, $G_{\mathrm{SSB}} = 0.186$, Hartigan $p = 0.0025$.
+> **Representative Bimodal Showcase (`B01 (pilot)`, $d=64, K=96$):** winners/mid/losers = `47/1/48`, $`G_{\mathrm{SSB}} = 0.186`$, Hartigan $p = 0.0025$.
 
 ### 4b. Coupled TASK-XOR-K + MEM-M Crowding Frontier
 
-| Width $d$ | $K_{c,0}$ | $M_{c,0}$ | $\beta_K$ | $\beta_M$ | $R^2$ | Note |
+| Width $d$ | $`K_{c,0}`$ | $`M_{c,0}`$ | $`\beta_K`$ | $`\beta_M`$ | $R^2$ | Note |
 |---:|---:|---:|---:|---:|---:|---|
-| 64 | 34.0 | 48928 | 3.387 | 0.150 | 0.647 | lower bound hit ($\beta_M=0.15$) |
+| 64 | 34.0 | 48928 | 3.387 | 0.150 | 0.647 | lower bound hit ($`\beta_M=0.15`$) |
 
-> **Re-Entrant Memory Crowding ($d=64$):** Sub-threshold active memorization ($M \le 49152$, mem acc = 0.922) drops $K_c$ by **64.8%** to 12.0; above $M_c$ ($M=81920$, mem acc = 0.786), $K_c$ **rebounds +83.5%** to 22.0.
+> **Re-Entrant Memory Crowding ($d=64$):** Sub-threshold active memorization ($`M \le 49152`$, mem acc = 0.922) drops $`K_c`$ by **64.8%** to 12.0; above $`M_c`$ ($M=81920$, mem acc = 0.786), $`K_c`$ **rebounds +83.5%** to 22.0.
 
-### 4c. LLM-CROWD (Fixed-$r_{\mathrm{LoRA}}$ Crowding & $\Delta W$ Welch Flattening)
+### 4c. LLM-CROWD (Fixed-$`r_{\mathrm{LoRA}}`$ Crowding & $`\Delta W`$ Welch Flattening)
 
-| Model | Runs | Base WikiText-2 PPL | Mean PPL Ratio | Mean Crowding Drop (max $K$) | Max $\Delta(\mathrm{PR}/r)$ |
+| Model | Runs | Base WikiText-2 PPL | Mean PPL Ratio | Mean Crowding Drop (max $K$) | Max $`\Delta(\mathrm{PR}/r)`$ |
 |---|---:|---:|---:|---:|---:|
 | `EleutherAI/pythia-70m` | 64 | 87.88 | 24.598 | -0.008 | +0.017 |
 | `HuggingFaceTB/SmolLM2-135M` | 27 | 31.73 / 27.63 | 1.187 | -0.003 | +0.022 |

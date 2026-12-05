@@ -275,3 +275,32 @@ def test_all_burst_scripts_have_zero_undefined_globals():
         code = sp.read_text(encoding="utf-8")
         undefs = _find_undef(symtable.symtable(code, str(sp), "exec"), set())
         assert not undefs, f"Undefined globals in {sp.name}: {undefs}"
+
+
+def test_all_markdown_tables_are_gfm_valid():
+    """Verify every Markdown table in the repo has balanced columns and zero unescaped pipes in cells."""
+    import re
+
+    md_files = [p for p in sorted(REPO_ROOT.rglob("*.md")) if ".git" not in p.parts and ".venv" not in p.parts]
+    assert len(md_files) >= 3
+    for p in md_files:
+        lines = p.read_text(encoding="utf-8").splitlines()
+        i = 0
+        while i < len(lines):
+            if lines[i].lstrip().startswith("|"):
+                block = []
+                while i < len(lines) and lines[i].lstrip().startswith("|"):
+                    block.append((i + 1, lines[i]))
+                    i += 1
+                col_counts = []
+                for ln, row in block:
+                    parts = re.split(r"(?<!\\)\|", row.strip())
+                    if parts and parts[0] == "":
+                        parts = parts[1:]
+                    if parts and parts[-1] == "":
+                        parts = parts[:-1]
+                    col_counts.append((ln, len(parts)))
+                unique_cols = {c for _, c in col_counts}
+                assert len(unique_cols) == 1, f"Unbalanced GFM table columns in {p.relative_to(REPO_ROOT)}: {col_counts[:5]}"
+            else:
+                i += 1

@@ -1690,7 +1690,7 @@ def render_summary_markdown(aggregate: Dict[str, Any], *, summary_sha256: Option
     else:
         lines.extend(
             [
-                "| Width $d$ | $K_{c,\\mathrm{dyn}}$ | Logistic $K_c$ | $|K_{c,\\mathrm{dyn}} - K_c|/K_c$ | Exponent $\\gamma$ | $\\Delta\\mathrm{AIC}$ | $\\Delta\\mathrm{AIC}_c$ | $R^2_{\\log}$ |",
+                "| Width $d$ | $K_{c,\\mathrm{dyn}}$ | Logistic $K_c$ | $\\lvert K_{c,\\mathrm{dyn}} - K_c\\rvert / K_c$ | Exponent $\\gamma$ | $\\Delta\\mathrm{AIC}$ | $\\Delta\\mathrm{AIC}_c$ | $R^2_{\\log}$ |",
                 "|---:|---:|---:|---:|---:|---:|---:|---:|",
             ]
         )
@@ -1867,7 +1867,83 @@ def render_summary_markdown(aggregate: Dict[str, Any], *, summary_sha256: Option
                 )
 
     lines.append("")
-    return "\n".join(lines)
+    return _github_safe_markdown_math("\n".join(lines))
+
+
+def _github_safe_markdown_math(md: str) -> str:
+    """Wrap GitHub-fragile inline `$...$` expressions in `$`...`$` so GFM never mangles `_`, `%`, or `-`."""
+    out: List[str] = []
+    in_fence = False
+    in_display = False
+    for line in md.splitlines(keepends=True):
+        stripped = line.lstrip()
+        if stripped.startswith("```"):
+            in_fence = not in_fence
+            out.append(line)
+            continue
+        if in_fence:
+            out.append(line)
+            continue
+        if stripped.startswith("$$"):
+            if stripped.rstrip().endswith("$$") and len(stripped.strip()) > 4:
+                inner_d = stripped.strip()[2:-2].strip()
+                out.append(f"$$\n{inner_d}\n$$\n")
+            else:
+                in_display = not in_display
+                out.append(line)
+            continue
+        if in_display:
+            out.append(line)
+            continue
+        res: List[str] = []
+        i, n = 0, len(line)
+        while i < n:
+            if line[i : i + 2] == "$`":
+                end = line.find("`$", i + 2)
+                if end != -1:
+                    res.append(line[i : end + 2])
+                    i = end + 2
+                    continue
+            if line[i] == "`":
+                j = i
+                while j < n and line[j] == "`":
+                    j += 1
+                ticks = line[i:j]
+                end = line.find(ticks, j)
+                if end != -1:
+                    res.append(line[i : end + len(ticks)])
+                    i = end + len(ticks)
+                    continue
+            if line[i] == "$" and (i == 0 or line[i - 1] != "\\"):
+                j = i + 1
+                found = -1
+                while j < n:
+                    if line[j] == "\\" and j + 1 < n:
+                        j += 2
+                        continue
+                    if line[j] == "$":
+                        found = j
+                        break
+                    j += 1
+                if found != -1 and found > i + 1:
+                    inner = line[i + 1 : found]
+                    if "`" not in inner and not inner[0].isspace() and not inner[-1].isspace():
+                        prev_ch = line[i - 1] if i > 0 else " "
+                        next_ch = line[found + 1] if found + 1 < n else " "
+                        needs = (
+                            any(c in inner for c in ("_", "%", "*", "{", "}", "\\", "|"))
+                            or prev_ch == "-"
+                            or prev_ch.isalnum()
+                            or next_ch == "-"
+                            or next_ch.isalnum()
+                        )
+                        res.append(f"$`{inner}`$" if needs else line[i : found + 1])
+                        i = found + 1
+                        continue
+            res.append(line[i])
+            i += 1
+        out.append("".join(res))
+    return "".join(out)
 
 
 def run_analysis(
