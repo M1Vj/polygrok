@@ -3,6 +3,8 @@
 **Algorithmic Superposition Walls, Welch-Frame Rank–Complexity Decoupling, and Re-Entrant Memory-Crowding Phase Boundaries in Gradient-Trained Neural Networks and LLMs**
 
 > Reproducible research codebase, **16 SHA-256 verified experimental manifests (1,047 total runs)**, publication figures, and complete manuscript for **POLYGROK v1.1**.
+>
+> **AI Involvement Disclosure:** This project, codebase, experimental pipeline, audit loop, and paper were created with **heavy AI involvement** under human direction and approval. See [AI Involvement & Transparency Disclosure](#ai-involvement--transparency-disclosure) below.
 
 [![Manifests](https://img.shields.io/badge/SHA--256%20Manifests-16%20%2F%2016%20PASS-brightgreen)](#sha-256-verified-manifest-registry)
 [![Burst Coverage](https://img.shields.io/badge/Burst%20Coverage-12%20%2F%2012%20%28100%25%29-brightgreen)](#sha-256-verified-manifest-registry)
@@ -101,6 +103,10 @@ PYTHONPATH=src python3 scripts/bursts/b01_killgate_xor_mem.py
 - `scripts/` — Atomic GPU burst runners (`scripts/bursts/b01_*.py`–`b11_*.py`) and publication figure generation (`scripts/generate_paper_figures.py`)
 - `results/manifests/` — 16 SHA-256 verified experimental manifests + `SUMMARY_aggregate.json`
 - `paper/` — Complete manuscript ([paper/polygrok.md](paper/polygrok.md)), bibliography ([paper/references.bib](paper/references.bib)), and figures (`paper/figures/`)
+
+## AI Involvement & Transparency Disclosure
+
+This repository and accompanying manuscript were produced with **heavy AI involvement** across ideation and literature synthesis, experimental design, software implementation, remote GPU run orchestration, statistical verification, figure generation, adversarial auditing, and writing/editing—directed, overseen, and approved for release by the human author. Every quantitative claim is backed by executed code and SHA-256 verified manifests in `results/manifests/`.
 
 ## License
 

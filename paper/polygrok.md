@@ -3,6 +3,8 @@
 **POLYGROK v1.1**  
 *Codebase & SHA-256 Verified Manifests:* `github.com/M1Vj/polygrok` (MIT License)
 
+> **AI Involvement Disclosure:** This study was produced with heavy AI agent involvement across literature review, hypothesis refinement, experimental software implementation, remote GPU orchestration, statistical verification, figure generation, adversarial auditing, and manuscript drafting under human direction, oversight, and release approval. See [Section 7.3](#73-ai-involvement--transparency-disclosure) for full details.
+
 ---
 
 ## Abstract
@@ -481,6 +483,18 @@ POLYGROK v1.1 resolves the three-way tension identified in Section 1 by separati
 - **Deterministic Codebase & SHA-256 Manifests:** All task generators (`src/polygrok/tasks.py`), architectures (`src/polygrok/models.py`), spectral/SLT/DDS/SSB estimators (`src/polygrok/metrics.py`), training loops (`src/polygrok/trainers.py`), LoRA crowding harness (`src/polygrok/llm_crowd.py`), burst configurations (`configs/bursts.yaml`), and unit tests (`tests/`) are version-controlled under MIT license. Every GPU burst writes a canonical JSON manifest signed with `sha256` payload verification (`src/polygrok/manifest.py`).
 - **100% Open Ungated Assets:** All executed pretrained checkpoints (`EleutherAI/pythia-70m`, `HuggingFaceTB/SmolLM2-135M`, `Qwen/Qwen2.5-0.5B`; plus supported/deferred `EleutherAI/pythia-160m`) and datasets (`rajpurkar/squad`, `Salesforce/wikitext`, `openai/gsm8k`) are publicly ungated on HuggingFace.
 - **Privacy & Secret Hygiene:** Every manifest writer enforces automated regex scanning (`privacy_scan_text`) blocking credentials, OAuth tokens, private keys, or personal email identifiers. Zero personal data or secrets appear anywhere in this manuscript, bibliography, codebase, or result artifacts.
+
+### 7.3 AI Involvement & Transparency Disclosure
+
+This research artifact was created with **heavy AI involvement** end to end. Under the human author's direction, oversight, and final approval, autonomous AI research and coding agents performed substantial work across:
+
+- literature surveying, pre-registration refinement, and mathematical formalization;
+- implementing the experimental codebase (`src/polygrok/`, `scripts/`, `tests/`), SHA-256 manifest signing, and automated figure/table pipelines;
+- orchestrating and resuming all 1,047 remote GPU training/evaluation runs and verifying numerical parity against committed manifests;
+- conducting multi-round adversarial code, statistics, figure, and security audits; and
+- drafting, revising, and formatting this manuscript and repository documentation.
+
+All reported numbers are grounded directly in executed GPU manifests checked into `results/manifests/` (not fabricated or extrapolated by any language model). Readers, reviewers, and downstream users should evaluate this paper and codebase with explicit awareness of its heavily AI-assisted creation and verify claims against the reproducible scripts and SHA-256 manifests.
 
 ---
 
