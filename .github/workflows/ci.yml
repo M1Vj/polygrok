@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+          pip install -e ".[dev]"
+      - name: Run unit tests
+        run: pytest -q
+      - name: Verify all SHA-256 manifests and privacy gate
+        run: |
+          PYTHONPATH=src python -c "
+          from pathlib import Path
+          from polygrok.analysis import load_and_verify_manifests
+          from polygrok.manifest import verify_manifest
+          agg = load_and_verify_manifests('results/manifests', strict=True)
+          assert agg['coverage']['n_present'] == 12, agg['coverage']
+          assert len(agg['verified_files']) == 16, len(agg['verified_files'])
+          ok, digest = verify_manifest('results/manifests/SUMMARY_aggregate.json')
+          assert ok, digest
+          print(f'Verified 16 burst manifests + SUMMARY_aggregate.json ({digest[:16]})')
+          "
+      - name: Smoke-test publication figure generation
+        run: |
+          PYTHONPATH=src python scripts/generate_paper_figures.py --output-dir /tmp/ci_figs
+          ls -lh /tmp/ci_figs
