@@ -325,13 +325,13 @@ def plot_fig1_scaling_walls(summary_tables: Dict[str, Any], out_path: Path) -> b
         if nu90 is not None and nu_mem_u is not None:
             ax.text(
                 0.97,
-                0.05,
+                0.48,
                 f"Regime 1A: $\\hat{{\\nu}}_{{\\mathrm{{alg}}}} = {nu90:.2f}$\n"
                 f"$\\Delta\\nu$ vs. MEM-M ($d\\leq 96$): ${nu_mem_u - nu90:+.2f}$\n"
                 f"vs. $P(d)\\propto d^{{1.92}}$: ${1.922 - nu90:+.2f}$",
                 transform=ax.transAxes,
                 ha="right",
-                va="bottom",
+                va="center",
                 fontsize=7.2,
                 bbox={"boxstyle": "round,pad=0.32", "facecolor": "#FFF8F0", "edgecolor": PALETTE["orange"], "alpha": 0.92},
             )
@@ -1053,7 +1053,7 @@ def plot_fig6_llm_crowd_lora(summary_tables: Dict[str, Any], out_path: Path) -> 
             bg = md["base_gsm8k"]
             probes = md.get("gsm8k_probes") or []
             nll_after = np.mean([p["gsm8k_answer_nll"] for p in probes if p.get("gsm8k_answer_nll") is not None]) if probes else float("nan")
-            qwen_gsm_note = f"Qwen0.5B GSM8K NLL: {bg.get('gsm8k_answer_nll', float('nan')):.2f} -> {nll_after:.2f}"
+            qwen_gsm_note = f"Qwen0.5B GSM8K NLL: {bg.get('gsm8k_answer_nll', float('nan')):.2f} $\\to$ {nll_after:.2f}"
 
     if svd_ctrls:
         for i, entry in enumerate(sorted(svd_ctrls, key=lambda e: int(e["K"]))):

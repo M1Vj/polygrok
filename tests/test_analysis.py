@@ -235,3 +235,43 @@ def test_generate_all_six_publication_figures_and_smoke_cli(tmp_path: Path):
         assert fpath.is_file()
         assert fpath.read_bytes().startswith(PNG_MAGIC)
         assert fpath.stat().st_size > 15_000
+
+
+def test_all_burst_scripts_have_zero_undefined_globals():
+    """Verify every burst script compiles cleanly with zero undefined global names (e.g., missing imports)."""
+    import builtins
+    import py_compile
+    import symtable
+
+    burst_dir = REPO_ROOT / "scripts" / "bursts"
+    scripts = sorted(burst_dir.glob("b*.py"))
+    assert len(scripts) >= 12
+    builtin_names = set(dir(builtins)) | {"__file__", "__name__", "__package__", "__spec__", "__cached__"}
+
+    def _find_undef(tbl: symtable.SymbolTable, scope_def: set[str]) -> list[str]:
+        local_def = set(scope_def)
+        for sym in tbl.get_symbols():
+            if sym.is_assigned() or sym.is_imported() or sym.is_parameter() or sym.is_declared_global() or sym.is_namespace():
+                local_def.add(sym.get_name())
+        undef = []
+        for sym in tbl.get_symbols():
+            name = sym.get_name()
+            if sym.is_referenced() and not (
+                sym.is_assigned()
+                or sym.is_imported()
+                or sym.is_parameter()
+                or sym.is_local()
+                or sym.is_free()
+                or name in local_def
+                or name in builtin_names
+            ):
+                undef.append(name)
+        for ch in tbl.get_children():
+            undef.extend(_find_undef(ch, local_def))
+        return undef
+
+    for sp in scripts:
+        py_compile.compile(str(sp), doraise=True)
+        code = sp.read_text(encoding="utf-8")
+        undefs = _find_undef(symtable.symtable(code, str(sp), "exec"), set())
+        assert not undefs, f"Undefined globals in {sp.name}: {undefs}"

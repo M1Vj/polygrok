@@ -3,7 +3,7 @@
 Fixed-r_LoRA linear-parameter scope:
 - Explicitly notes trainable LoRA parameter count P_LoRA scales LINEARLY in r_LoRA (NOT quadratic).
 - Measures fixed-r_LoRA algorithm-memory crowding frontier K_c(r_LoRA, M) using real factual QA pairs
-  from rajpurkar/squad co-trained with K compact modular-arithmetic algorithmic tasks.
+  from rajpurkar/squad co-trained with K compact 8-bit textual XOR parity algorithmic tasks.
 - Measures LoRA Delta W Welch flattening PR(Delta W)/r_LoRA as K increases, plus WikiText-2 PPL retention.
 """
 
@@ -12,7 +12,7 @@ from __future__ import annotations
 import copy
 import math
 from pathlib import Path
-import subprocess
+import os
 import sys
 import time
 

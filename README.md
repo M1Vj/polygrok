@@ -65,7 +65,7 @@ All 16 burst manifests and the aggregate summary pass strict payload SHA-256 int
 | `B10` | `results/manifests/B10_llm_crowd_smol_pythia.json` | 70 | `e5936d2545ce0fb0` | PASS |
 | `B10b` | `results/manifests/B10b_llm_crowd_smol_pythia160m.json` | 21 | `2a03602683c07d4f` | PASS |
 | `B11` | `results/manifests/B11_llm_crowd_qwen05b_controls.json` | 13 | `36ae339275bb2cb4` | PASS |
-| `SUMMARY` | `results/manifests/SUMMARY_aggregate.json` | **1,047 total** | `f76c4ece73042fc6` | PASS |
+| `SUMMARY` | `results/manifests/SUMMARY_aggregate.json` | **1,047 total** | `80fbf5df0bb8ee55` | PASS |
 
 ---
 

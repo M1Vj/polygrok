@@ -22,7 +22,7 @@
 | `B10_llm_crowd_smol_pythia.json` | `B10` | `B10_LLM_Crowd_Smol_Pythia` | `e5936d2545ce0fb0` | PASS |
 | `B10b_llm_crowd_smol_pythia160m.json` | `B10b` | `B10b_LLM_Crowd_Smol_Pythia160M` | `2a03602683c07d4f` | PASS |
 | `B11_llm_crowd_qwen05b_controls.json` | `B11` | `B11_LLM_Crowd_Qwen05B_Controls` | `36ae339275bb2cb4` | PASS |
-| `SUMMARY_aggregate.json` | `SUMMARY` | `SUMMARY_aggregate` | `f76c4ece73042fc6` | PASS |
+| `SUMMARY_aggregate.json` | `SUMMARY` | `SUMMARY_aggregate` | `80fbf5df0bb8ee55` | PASS |
 
 ## Law 1 — Algorithmic Superposition vs. Memorization Scaling Walls
 
@@ -86,5 +86,5 @@
 | Model | Runs | Base WikiText-2 PPL | Mean PPL Ratio | Mean Crowding Drop (max $K$) | Max $\Delta(\mathrm{PR}/r)$ |
 |---|---:|---:|---:|---:|---:|
 | `EleutherAI/pythia-70m` | 64 | 87.88 | 24.598 | -0.008 | +0.017 |
-| `HuggingFaceTB/SmolLM2-135M` | 27 | 31.73 | 1.187 | -0.003 | +0.022 |
+| `HuggingFaceTB/SmolLM2-135M` | 27 | 31.73 / 27.63 | 1.187 | -0.003 | +0.022 |
 | `Qwen/Qwen2.5-0.5B` | 13 | 22.66 | 1.370 | 0.115 | +0.050 |

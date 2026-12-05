@@ -1,9 +1,9 @@
 {
   "burst_id": "SUMMARY_aggregate",
-  "created_utc": "2026-12-05T02:41:49.490058+00:00",
+  "created_utc": "2026-12-05T03:00:18.872273+00:00",
   "integrity": {
     "algorithm": "sha256",
-    "payload_sha256": "f76c4ece73042fc6d42a560bef115bd9893ea1181c958bd56e229dc018aaa771"
+    "payload_sha256": "80fbf5df0bb8ee55cfc72be8868edc4fdbdbfb06ad81f0ab478d14bd56184776"
   },
   "metadata": {
     "n_bursts_expected": 12,
@@ -7615,6 +7615,9 @@
               ],
               "base_gsm8k": null,
               "base_wikitext_ppl": 87.88222686598922,
+              "base_wikitext_ppls": [
+                87.88
+              ],
               "crowding_by_r": {
                 "16": {
                   "0": {
@@ -8187,6 +8190,10 @@
               ],
               "base_gsm8k": null,
               "base_wikitext_ppl": 31.732062790968463,
+              "base_wikitext_ppls": [
+                31.73,
+                27.63
+              ],
               "crowding_by_r": {
                 "4": {
                   "0": {
@@ -8436,6 +8443,9 @@
                 "n_eval": 40
               },
               "base_wikitext_ppl": 22.656,
+              "base_wikitext_ppls": [
+                22.66
+              ],
               "crowding_by_r": {
                 "8": {
                   "0": {

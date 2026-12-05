@@ -22,7 +22,7 @@ from polygrok.trainers import train_batched_mem_m, train_batched_xor_k
 OUT_DIR = Path(os.environ.get("POLYGROK_OUT_DIR", str(REPO_ROOT / "results" / "manifests")))
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 T_START = time.monotonic()
-DEADLINE = T_START + 2200.0  # Strict <= 36.7m internal guard (lease timeout 2700s)
+DEADLINE = T_START + 2200.0  # Strict <= 36.7m internal guard (burst timeout 2700s)
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"

@@ -1,4 +1,4 @@
-"""Unit tests for POLYGROK v1.1 task substrates (verifying and fixes)."""
+"""Unit tests for POLYGROK v1.1 task substrates (regular packings, Walsh orthogonality, and MEM-M units)."""
 
 from __future__ import annotations
 

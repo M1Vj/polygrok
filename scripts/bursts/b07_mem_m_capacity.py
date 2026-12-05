@@ -8,6 +8,7 @@ Tests both parameter-limit low-WD (lambda=0.01) AND matched-WD (lambda=0.5) memo
 from __future__ import annotations
 
 from pathlib import Path
+import os
 import sys
 import time
 

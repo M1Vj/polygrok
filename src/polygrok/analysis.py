@@ -1426,6 +1426,14 @@ def compute_law4_ssb_crowding_llm(
                     if best_drop_for_r is not None:
                         peak_crowding_drops.append(best_drop_for_r)
 
+            distinct_bases = sorted(
+                {
+                    round(float(r.get("wikitext_ppl_base") or base_ppl), 2)
+                    for r in runs
+                    if (r.get("wikitext_ppl_base") or base_ppl)
+                },
+                reverse=True,
+            )
             models_out[mid] = {
                 "source": mdata["source"],
                 "n_runs": len(runs),
@@ -1434,6 +1442,7 @@ def compute_law4_ssb_crowding_llm(
                 "M_grid": ms,
                 "lora_params_by_r": params_by_r,
                 "base_wikitext_ppl": base_ppl,
+                "base_wikitext_ppls": distinct_bases,
                 "mean_ppl_after": _safe_mean([r.get("wikitext_ppl_after") for r in runs]),
                 "mean_ppl_ratio": _safe_mean(ppl_ratios),
                 "mean_ppl_ratio_m0": _safe_mean(ppl_ratios_m0),
@@ -1849,8 +1858,10 @@ def render_summary_markdown(aggregate: Dict[str, Any], *, summary_sha256: Option
                     if w.get("pr_over_r_gain_min_to_max_K") is not None
                 ]
                 max_gain = max(gains) if gains else None
+                bases_list = md.get("base_wikitext_ppls") or []
+                base_str = " / ".join(f"{b:.2f}" for b in bases_list) if len(bases_list) > 1 else _fmt(md.get("base_wikitext_ppl"), 2)
                 lines.append(
-                    f"| `{mid}` | {md['n_runs']} | {_fmt(md.get('base_wikitext_ppl'), 2)} | "
+                    f"| `{mid}` | {md['n_runs']} | {base_str} | "
                     f"{_fmt(md.get('mean_ppl_ratio'), 3)} | {_fmt(md.get('mean_crowding_drop_maxK'), 3)} | "
                     f"{_fmt(max_gain, 3, signed=True)} |"
                 )

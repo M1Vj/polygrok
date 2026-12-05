@@ -29,6 +29,7 @@ jobs:
           from polygrok.manifest import verify_manifest
           agg = load_and_verify_manifests('results/manifests', strict=True)
           assert agg['coverage']['n_present'] == 12, agg['coverage']
+          assert len(agg['verified_files']) == 16, len(agg['verified_files'])
           ok, digest = verify_manifest('results/manifests/SUMMARY_aggregate.json')
           assert ok, digest
           print(f'Verified 16 burst manifests + SUMMARY_aggregate.json ({digest[:16]})')
