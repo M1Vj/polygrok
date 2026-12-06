@@ -71,6 +71,24 @@ The 16 burst manifests and the aggregate summary are all checked for strict payl
 
 ---
 
+### Strict JSON export for B01
+
+The [archived B01 manifest](results/manifests/B01_killgate_xor_mem.json) contains one
+non-finite fit statistic, `payload.pilot_fits.mc_by_d["128"].r2`. The Python
+manifest verifier accepts this archival representation, but strict JSON
+readers reject its bare `NaN`. To create a separate strict-JSON copy, run:
+
+```bash
+python3 scripts/export_b01_strict_json.py B01.strict.json
+```
+
+The export writes `null` for that statistic (unavailable, not zero) and leaves
+all other data and the archived file unchanged. It refuses a changed source
+digest or an existing output. The output has a distinct export schema;
+`source_integrity` and `source_file_sha256` identify the archive, not the
+derivative. Keep exports outside `results/manifests/`; use the archive for
+the existing manifest verifier. No experiments are rerun.
+
 ## Reproduction Commands
 
 ```bash
