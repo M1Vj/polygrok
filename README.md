@@ -2,9 +2,9 @@
 
 **Algorithmic Superposition Walls, Welch-Frame Rank–Complexity Decoupling, and Re-Entrant Memory-Crowding Phase Boundaries in Gradient-Trained Neural Networks and LLMs**
 
-> Reproducible research codebase, **16 SHA-256 verified experimental manifests (1,047 total runs)**, publication figures, and complete manuscript for **POLYGROK v1.1**.
+> A reproducible software environment, **16 SHA-256 verified experimental manifests (1,047 total runs)**, publication figures, and a full paper for **POLYGROK v1.1**.
 >
-> **AI Involvement Disclosure:** This project, codebase, experimental pipeline, audit loop, and paper were created with **heavy AI involvement** under human direction and approval. See [AI Involvement & Transparency Disclosure](#ai-involvement--transparency-disclosure) below.
+> **AI Involvement Disclosure:** This project, codebase, experimental pipeline, audit loop, and paper were developed with **heavy AI involvement** under human direction and approval. Full details can be found in [AI Involvement & Transparency Disclosure](#ai-involvement--transparency-disclosure) below.
 
 [![Manifests](https://img.shields.io/badge/SHA--256%20Manifests-16%20%2F%2016%20PASS-brightgreen)](#sha-256-verified-manifest-registry)
 [![Burst Coverage](https://img.shields.io/badge/Burst%20Coverage-12%20%2F%2012%20%28100%25%29-brightgreen)](#sha-256-verified-manifest-registry)
@@ -15,7 +15,7 @@
 
 ## Executive Summary of Verified Results
 
-POLYGROK v1.1 tests four pre-registered quantitative laws when gradient-trained networks (zero trainable task-embedding parameters; strictly $`L^2`$-orthogonal Walsh–Fourier circuits and permuted modular groups) are pushed to their algorithmic superposition and factual-memory crowding limits across **1,047 verified GPU runs**:
+POLYGROK v1.1 investigates four pre-registered quantitative laws within gradient-trained models (no trainable task-embedding parameters; strictly $`L^2`$-orthogonal Walsh–Fourier circuits and permuted modular groups) pushed to their algorithmic superposition and factual-memory crowding limits across **1,047 verified GPU runs**:
 
 | Law / Substrate | Verified Outcome | Key Quantitative Evidence (`SUMMARY_aggregate.json`) |
 |---|---|---|
@@ -36,18 +36,18 @@ POLYGROK v1.1 tests four pre-registered quantitative laws when gradient-trained 
 - **Complete Research Manuscript:** [paper/polygrok.md](paper/polygrok.md) · **Bibliography (47 verified citations):** [paper/references.bib](paper/references.bib)
 - **Aggregated Summary Tables:** [results/summary_tables.md](results/summary_tables.md) · [results/manifests/SUMMARY_aggregate.json](results/manifests/SUMMARY_aggregate.json)
 - **Publication Figures (`paper/figures/`):**
-  1. [Figure 1 — Scaling Walls (`TASK-XOR-K`, `SPARSE-CIRCUIT-K`, `MEM-M`, `GROUP-K` 1L vs. 2L)](paper/figures/fig1_scaling_walls.png)
-  2. [Figure 2 — Critical Slowing Down (`B04`, 152k-Step Horizon)](paper/figures/fig2_critical_slowing_down.png)
-  3. [Figure 3 — Welch Saturation, Fisher-Gram DDS & LN/No-LN SGLD-LLC Decoupling](paper/figures/fig3_welch_rank_complexity_inversion.png)
-  4. [Figure 4 — Spontaneous Symmetry Breaking & Positive/Negative Spectral Controls](paper/figures/fig4_ssb_and_controls.png)
-  5. [Figure 5 — Coupled Algorithm–Memory Re-Entrant Crowding Phase Boundary (`B08`)](paper/figures/fig5_coupled_crowding_frontier.png)
-  6. [Figure 6 — `LLM-CROWD` Fixed-$`r_{\text{LoRA}}`$ Crowding, Welch Flattening & Collateral Drift (`B10`–`B11`)](paper/figures/fig6_llm_crowd_lora.png)
+  1. [Figure 1: Scaling Walls (`TASK-XOR-K`, `SPARSE-CIRCUIT-K`, `MEM-M`, `GROUP-K` 1L vs. 2L)](paper/figures/fig1_scaling_walls.png)
+  2. [Figure 2: Critical Slowing Down (`B04`, 152k-Step Horizon)](paper/figures/fig2_critical_slowing_down.png)
+  3. [Figure 3: Welch Saturation, Fisher-Gram DDS & LN/No-LN SGLD-LLC Decoupling](paper/figures/fig3_welch_rank_complexity_inversion.png)
+  4. [Figure 4: Spontaneous Symmetry Breaking & Positive/Negative Spectral Controls](paper/figures/fig4_ssb_and_controls.png)
+  5. [Figure 5: Coupled Algorithm–Memory Re-Entrant Crowding Phase Boundary (`B08`)](paper/figures/fig5_coupled_crowding_frontier.png)
+  6. [Figure 6: `LLM-CROWD` Fixed-$`r_{\text{LoRA}}`$ Crowding, Welch Flattening & Collateral Drift (`B10`–`B11`)](paper/figures/fig6_llm_crowd_lora.png)
 
 ---
 
 ## SHA-256 Verified Manifest Registry
 
-All 16 burst manifests and the aggregate summary pass strict payload SHA-256 integrity and privacy scanning (`src/polygrok/manifest.py`):
+The 16 burst manifests and the aggregate summary are all checked for strict payload SHA-256 integrity and privacy (`src/polygrok/manifest.py`):
 
 | Burst | Manifest File | Runs / Records | SHA-256 Prefix | Status |
 |---|---|---:|---|---|
@@ -91,23 +91,23 @@ PYTHONPATH=src python3 scripts/generate_paper_figures.py
 PYTHONPATH=src python3 scripts/bursts/b01_killgate_xor_mem.py
 ```
 
-*(Optional follow-up extension scripts `scripts/bursts/b04b_ssb_seedswap_wd.py` and `scripts/bursts/b10c_llm_crowd_pythia160m.py` are included for future runs.)*
+*(Optional continuation scripts `scripts/bursts/b04b_ssb_seedswap_wd.py` and `scripts/bursts/b10c_llm_crowd_pythia160m.py` are supplied for future runs.)*
 
 ---
 
 ## Repository Layout
 
-- `src/polygrok/` — Core substrates (`tasks.py`), 2-block residual MLP & 1L/2L Transformers (`models.py`), spectral / SLT-LLC / Fisher-Gram DDS / SSB metrics (`metrics.py`), equilibrium trainers (`trainers.py`), aggregation (`analysis.py`), SHA-256 + privacy manifest signing (`manifest.py`), and `LLM-CROWD` LoRA harness (`llm_crowd.py`)
-- `tests/` — Local CPU unit tests verifying 1-factorization & cyclic difference-triple packings, rank-1 collapse elimination, equilibrium tracking, and statistical estimators
-- `configs/` — Deterministic burst configurations (`configs/bursts.yaml`)
-- `scripts/` — Atomic GPU burst runners (`scripts/bursts/b01_*.py`–`b11_*.py`) and publication figure generation (`scripts/generate_paper_figures.py`)
-- `results/manifests/` — 16 SHA-256 verified experimental manifests + `SUMMARY_aggregate.json`
-- `paper/` — Complete manuscript ([paper/polygrok.md](paper/polygrok.md)), bibliography ([paper/references.bib](paper/references.bib)), and figures (`paper/figures/`)
+- `src/polygrok/`: Core task substrates (`tasks.py`); 2-block residual MLP and 1L/2L Transformer models (`models.py`); spectral, SLT-LLC, and Fisher-Gram DDS and SSB metrics (`metrics.py`); equilibrium trainers (`trainers.py`); aggregation and analysis (`analysis.py`); SHA-256 and privacy manifest signing (`manifest.py`); and the `LLM-CROWD` LoRA harness (`llm_crowd.py`).
+- `tests/`: Local CPU automated tests covering 1-factorization and cyclic difference-triple packings, rank-1 collapse elimination, equilibrium tracking, and statistical estimators.
+- `configs/`: Deterministic burst setups (`configs/bursts.yaml`).
+- `scripts/`: Individual GPU burst runner scripts (`scripts/bursts/b01_*.py`–`b11_*.py`) and paper figure generation (`scripts/generate_paper_figures.py`).
+- `results/manifests/`: 16 SHA-256 verified experimental manifests and `SUMMARY_aggregate.json`.
+- `paper/`: Full paper ([paper/polygrok.md](paper/polygrok.md)), reference list ([paper/references.bib](paper/references.bib)), and figures (`paper/figures/`).
 
 ## AI Involvement & Transparency Disclosure
 
-This repository and accompanying manuscript were produced with **heavy AI involvement** across ideation and literature synthesis, experimental design, software implementation, remote GPU run orchestration, statistical verification, figure generation, adversarial auditing, and writing/editing—directed, overseen, and approved for release by the human author. Every quantitative claim is backed by executed code and SHA-256 verified manifests in `results/manifests/`.
+This repository and paper were developed with **heavy AI involvement** across idea generation, literature analysis, experimental design, code development, remote GPU management, statistical verification, figure generation, adversarial auditing, and writing and editing. The work was directed, supervised, and approved for release by the human author. All quantitative claims come from executed code and SHA-256 verified manifests in `results/manifests/`.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT (see [LICENSE](LICENSE)).
