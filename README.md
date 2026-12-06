@@ -89,6 +89,10 @@ digest or an existing output. The output has a distinct export schema;
 derivative. Keep exports outside `results/manifests/`; use the archive for
 the existing manifest verifier. No experiments are rerun.
 
+If a write fails (for example, the disk fills up), it can leave a partial
+export at the new path. Do not consume that file. Resolve the storage
+problem and retry with a fresh output filename. Do not overwrite the archive.
+
 ## Reproduction Commands
 
 ```bash
