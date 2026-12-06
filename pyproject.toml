@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "polygrok"
-version = "1.1.0"
+version = "1.1.1"
 description = "Algorithmic Superposition Walls, Welch-Frame Rank-Complexity Decoupling, and Re-Entrant Memory-Crowding Phase Boundaries in Gradient-Trained Neural Networks and LLMs"
 readme = "README.md"
 license = {text = "MIT"}
-authors = [{name = "M1Vj"}]
+authors = [{name = "Vj Formaran Mabansag"}]
 keywords = ["grokking", "superposition", "welch-frame", "singular-learning-theory", "phase-transitions", "lora"]
 classifiers = [
     "Development Status :: 4 - Beta",
